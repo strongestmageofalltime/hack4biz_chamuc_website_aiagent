@@ -1,0 +1,37 @@
+{
+  "phien_ban": "1.1.0",
+  "ngay_co_so": "2026-12-03",
+  "so_ho_so": 1350,
+  "so_ho_so_thi_truong": 1000,
+  "so_ho_so_vpbank": 300,
+  "so_ho_kinh_doanh": 50,
+  "don_vi": "VND",
+  "ty_gia_usd_minh_hoa": 25400,
+  "so_dong": {
+    "sme_profiles": 1350,
+    "working_capital_cases": 1350,
+    "customers": 6370,
+    "suppliers": 4050,
+    "bank_accounts": 1435,
+    "bank_transactions": 207902,
+    "accounts_receivable": 76855,
+    "accounts_payable": 49805,
+    "recurring_expenses": 6750,
+    "sales_orders": 135,
+    "monthly_financials": 16200,
+    "weekly_cashflow_forecast": 35100,
+    "financing_products": 25,
+    "credit_file_items": 6750,
+    "pain_points": 16
+  },
+  "tong_so_dong": 414093,
+  "canh_bao": [
+    "Dữ liệu giả lập cho hackathon, không phải dữ liệu khách hàng.",
+    "Thư mục data không chứa nhãn, điểm sản phẩm, nhu cầu vốn đã tính, hay mức thiếu từng tuần.",
+    "Lãi suất VPBank chỉ là số công khai khi cột co_so_lai_suat ghi cong_khai. Còn lại là minh họa.",
+    "0,204/năm của thấu chi hóa đơn là 1,7%/tháng nhân 12 để so sánh, không phải lãi suất năm niêm yết.",
+    "Tỷ lệ các tình huống được phân tầng, không phải tần suất thị trường.",
+    "Hồ sơ pham_vi_tu_van=chi_vpbank chỉ được đối chiếu sản phẩm VPBank. Ngân hàng khác vẫn là ngân hàng giao dịch trong 1.000 hồ sơ thị trường.",
+    "NhanhVon và VonLinhHoat là tổ chức cho vay giả lập."
+  ]
+}

@@ -1,0 +1,3 @@
+-r requirements.txt
+dulwich==1.2.22
+pytest==9.2.0

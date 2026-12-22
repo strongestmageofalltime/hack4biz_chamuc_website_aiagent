@@ -1,0 +1,685 @@
+case_id,ma_san_pham,phu_hop,ly_do
+SME0036,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0036,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0036,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0036,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0036,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0036,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0036,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0036,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0036,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0036,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0036,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0036,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0036,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0036,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0043,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0043,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0043,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0043,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0043,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0043,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0043,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0043,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0043,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0043,P-STB-EXP,1,Đạt điều kiện hồ sơ
+SME0043,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0043,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0043,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0043,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0131,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0131,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0131,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0131,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0131,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0131,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0131,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0131,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0131,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0131,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0131,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0131,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0131,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0131,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0136,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0136,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0136,P-TCB-OD,0,Nhóm nợ CIC 2 vượt trần 1
+SME0136,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0136,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0136,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0136,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0136,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0136,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0136,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0136,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0136,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0136,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0136,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0193,P-EXIST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-VCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-TCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-MB-WC,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-VPB-REV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-BIDV-FACT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-ACB-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-BIDV-PO,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-CTG-SCF,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-STB-EXP,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-AGR-SEA,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-TPB-ECOM,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-NV-FAST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0193,P-VLH-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0204,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0204,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0204,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0204,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0204,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0204,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0204,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0204,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0204,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0204,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0204,P-AGR-SEA,1,Đạt điều kiện hồ sơ
+SME0204,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0204,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0204,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0260,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0260,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0260,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0260,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0260,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0260,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0260,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0260,P-BIDV-PO,1,Đạt điều kiện hồ sơ
+SME0260,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0260,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0260,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0260,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0260,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0260,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0270,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0270,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0270,P-TCB-OD,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0270,P-MB-WC,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-VPB-REV,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-BIDV-FACT,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0270,P-BIDV-PO,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-CTG-SCF,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-STB-EXP,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0270,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0270,P-TPB-ECOM,1,Đạt điều kiện hồ sơ
+SME0270,P-NV-FAST,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0270,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0297,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0297,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0297,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0297,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0297,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0297,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0297,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0297,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0297,P-CTG-SCF,1,Đạt điều kiện hồ sơ
+SME0297,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0297,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0297,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0297,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0297,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0314,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0314,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0314,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0314,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0314,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0314,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0314,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0314,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0314,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0314,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0314,P-AGR-SEA,1,Đạt điều kiện hồ sơ
+SME0314,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0314,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0314,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0326,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0326,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0326,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0326,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0326,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0326,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0326,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0326,P-BIDV-PO,1,Đạt điều kiện hồ sơ
+SME0326,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0326,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0326,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0326,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0326,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0326,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0334,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0334,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0334,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0334,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0334,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0334,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0334,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0334,P-BIDV-PO,1,Đạt điều kiện hồ sơ
+SME0334,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0334,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0334,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0334,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0334,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0334,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0362,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0362,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0362,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0362,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0362,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0362,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0362,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0362,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0362,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0362,P-STB-EXP,1,Đạt điều kiện hồ sơ
+SME0362,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0362,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0362,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0362,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0371,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0371,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0371,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0371,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0371,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0371,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0371,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0371,P-BIDV-PO,1,Đạt điều kiện hồ sơ
+SME0371,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0371,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0371,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0371,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0371,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0371,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0375,P-EXIST,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-VCB-OD,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-TCB-OD,0,Nhóm nợ CIC 3 vượt trần 1
+SME0375,P-MB-WC,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-VPB-REV,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-BIDV-FACT,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-ACB-INV,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-BIDV-PO,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-CTG-SCF,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-STB-EXP,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-AGR-SEA,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-TPB-ECOM,0,Nhóm nợ CIC 3 vượt trần 2
+SME0375,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0375,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0400,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0400,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0400,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0400,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0400,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0400,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0400,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0400,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0400,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0400,P-STB-EXP,1,Đạt điều kiện hồ sơ
+SME0400,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0400,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0400,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0400,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0403,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0403,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0403,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0403,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0403,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0403,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0403,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0403,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0403,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0403,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0403,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0403,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0403,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0403,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0407,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0407,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0407,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0407,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0407,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0407,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0407,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0407,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0407,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0407,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0407,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0407,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0407,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0407,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0428,P-EXIST,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-VCB-OD,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-TCB-OD,0,Nhóm nợ CIC 3 vượt trần 1
+SME0428,P-MB-WC,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-VPB-REV,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-BIDV-FACT,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-ACB-INV,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-BIDV-PO,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-CTG-SCF,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-STB-EXP,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-AGR-SEA,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-TPB-ECOM,0,Nhóm nợ CIC 3 vượt trần 2
+SME0428,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0428,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0539,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0539,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0539,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0539,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0539,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0539,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0539,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0539,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0539,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0539,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0539,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0539,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0539,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0539,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0552,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0552,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0552,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0552,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0552,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0552,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0552,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0552,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0552,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0597,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0597,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0597,P-TCB-OD,0,Nhóm nợ CIC 2 vượt trần 1
+SME0597,P-MB-WC,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-VPB-REV,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-BIDV-FACT,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0597,P-BIDV-PO,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-CTG-SCF,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-STB-EXP,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME0597,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0597,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0597,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0597,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0632,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0632,P-TCB-OD,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0632,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0632,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0632,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0632,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0632,P-TPB-ECOM,1,Đạt điều kiện hồ sơ
+SME0632,P-NV-FAST,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0632,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0675,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0675,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0675,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0675,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0675,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0675,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0675,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0675,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0675,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0675,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0675,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0675,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0675,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0675,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0688,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0688,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0688,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0688,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0688,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0688,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0688,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0688,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0688,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0688,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0688,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0688,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0688,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0688,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0693,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0693,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0693,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0693,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0693,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0693,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0693,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0693,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0693,P-CTG-SCF,1,Đạt điều kiện hồ sơ
+SME0693,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0693,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0693,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0693,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0693,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0712,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0712,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0712,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0712,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0712,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0712,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0712,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0712,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0712,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0712,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0712,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0712,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0712,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0712,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0715,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0715,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0715,P-TCB-OD,0,Nhóm nợ CIC 2 vượt trần 1
+SME0715,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0715,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0715,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0715,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0715,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0715,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0715,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0715,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0715,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0715,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0715,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0721,P-EXIST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-VCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-TCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-MB-WC,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-VPB-REV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-BIDV-FACT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-ACB-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-BIDV-PO,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-CTG-SCF,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-STB-EXP,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-AGR-SEA,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-TPB-ECOM,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-NV-FAST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0721,P-VLH-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0723,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0723,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0723,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0723,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0723,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0723,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0723,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0723,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0723,P-CTG-SCF,1,Đạt điều kiện hồ sơ
+SME0723,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0723,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0723,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0723,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0723,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0728,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0728,P-VCB-OD,0,Chưa đủ số tháng hoạt động
+SME0728,P-TCB-OD,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0728,P-MB-WC,0,Chưa đủ số tháng hoạt động
+SME0728,P-VPB-REV,0,Chưa đủ số tháng hoạt động
+SME0728,P-BIDV-FACT,0,Chưa đủ số tháng hoạt động
+SME0728,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0728,P-BIDV-PO,0,Chưa đủ số tháng hoạt động
+SME0728,P-CTG-SCF,0,Chưa đủ số tháng hoạt động
+SME0728,P-STB-EXP,0,Chưa đủ số tháng hoạt động
+SME0728,P-AGR-SEA,0,Chưa đủ số tháng hoạt động
+SME0728,P-TPB-ECOM,1,Đạt điều kiện hồ sơ
+SME0728,P-NV-FAST,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME0728,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0738,P-EXIST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-VCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-TCB-OD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-MB-WC,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-VPB-REV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-BIDV-FACT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-ACB-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-BIDV-PO,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-CTG-SCF,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-STB-EXP,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-AGR-SEA,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-TPB-ECOM,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-NV-FAST,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0738,P-VLH-INV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME0774,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0774,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0774,P-TCB-OD,0,Nhóm nợ CIC 2 vượt trần 1
+SME0774,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0774,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0774,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0774,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0774,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0774,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0774,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0774,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0774,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0774,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0774,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0782,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0782,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0782,P-TCB-OD,0,Nhóm nợ CIC 2 vượt trần 1
+SME0782,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0782,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0782,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0782,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0782,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0782,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0782,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0782,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0782,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0782,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0782,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0816,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0816,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0816,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0816,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0816,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0816,P-BIDV-FACT,1,Đạt điều kiện hồ sơ
+SME0816,P-ACB-INV,1,Đạt điều kiện hồ sơ
+SME0816,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0816,P-CTG-SCF,1,Đạt điều kiện hồ sơ
+SME0816,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0816,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0816,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0816,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0816,P-VLH-INV,1,Đạt điều kiện hồ sơ
+SME0844,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0844,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0844,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0844,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0844,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0844,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0844,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0844,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0844,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0844,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0844,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0844,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0844,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0844,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0856,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0856,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0856,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0856,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0856,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0856,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0856,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0856,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0856,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0856,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0856,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0856,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0856,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0856,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0866,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0866,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0866,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0866,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0866,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0866,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0866,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0866,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0866,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0866,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0866,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0866,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0866,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0866,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0890,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0890,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0890,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0890,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0890,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0890,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0890,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0890,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0890,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0890,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0890,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0890,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0890,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0890,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0911,P-VCB-OD,0,Thiếu tài sản bảo đảm cứng
+SME0911,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0911,P-MB-WC,0,Không có hàng tồn hoặc tài sản mà sản phẩm nhận
+SME0911,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0911,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0911,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0911,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0911,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0911,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0922,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0922,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0922,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0922,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0922,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0922,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0922,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0922,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0922,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0922,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0922,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0922,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0922,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0922,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0990,P-EXIST,1,Đạt điều kiện hồ sơ
+SME0990,P-VCB-OD,1,Đạt điều kiện hồ sơ
+SME0990,P-TCB-OD,1,Đạt điều kiện hồ sơ
+SME0990,P-MB-WC,1,Đạt điều kiện hồ sơ
+SME0990,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME0990,P-BIDV-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0990,P-ACB-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0990,P-BIDV-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0990,P-CTG-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME0990,P-STB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME0990,P-AGR-SEA,0,Sản phẩm không áp dụng cho ngành này
+SME0990,P-TPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME0990,P-NV-FAST,1,Đạt điều kiện hồ sơ
+SME0990,P-VLH-INV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1022,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME1022,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1022,P-VPB-OD-TSBD,0,Thiếu tài sản bảo đảm cứng
+SME1022,P-VPB-OD-HDDT,1,Đạt điều kiện hồ sơ
+SME1022,P-VPB-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1022,P-VPB-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1022,P-VPB-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME1022,P-VPB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1022,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1022,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1022,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1022,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1048,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME1048,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1048,P-VPB-OD-TSBD,1,Đạt điều kiện hồ sơ
+SME1048,P-VPB-OD-HDDT,1,Đạt điều kiện hồ sơ
+SME1048,P-VPB-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1048,P-VPB-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1048,P-VPB-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME1048,P-VPB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1048,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1048,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1048,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1048,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1181,P-VPB-REV,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-OD-TSBD,0,Thiếu tài sản bảo đảm cứng
+SME1181,P-VPB-OD-HDDT,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-FACT,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1181,P-VPB-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME1181,P-VPB-EXP,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1181,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1181,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1181,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1197,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1197,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1197,P-VPB-OD-TSBD,0,Thiếu tài sản bảo đảm cứng
+SME1197,P-VPB-OD-HDDT,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME1197,P-VPB-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1197,P-VPB-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1197,P-VPB-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME1197,P-VPB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1197,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1197,P-VPB-ECOM,1,Đạt điều kiện hồ sơ
+SME1197,P-VPB-GROW,0,"Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung"
+SME1197,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1225,P-VPB-REV,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1225,P-VPB-OD-TSBD,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-OD-HDDT,0,Chưa dùng hóa đơn điện tử
+SME1225,P-VPB-FACT,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-PO,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-SCF,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-EXP,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1225,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1225,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1225,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1225,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1245,P-VPB-REV,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1245,P-VPB-OD-TSBD,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-OD-HDDT,1,Đạt điều kiện hồ sơ
+SME1245,P-VPB-FACT,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-PO,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-SCF,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-EXP,0,Doanh thu 12 tháng dưới mức tối thiểu
+SME1245,P-VPB-AGR,0,Sản phẩm không áp dụng cho ngành này
+SME1245,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1245,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1245,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1254,P-VPB-REV,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1254,P-VPB-LIMIT,1,Đạt điều kiện hồ sơ
+SME1254,P-VPB-OD-TSBD,0,Thiếu tài sản bảo đảm cứng
+SME1254,P-VPB-OD-HDDT,1,Đạt điều kiện hồ sơ
+SME1254,P-VPB-FACT,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1254,P-VPB-PO,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1254,P-VPB-SCF,0,Người mua chưa mở chương trình tài trợ chuỗi
+SME1254,P-VPB-EXP,0,Không có nguồn tài trợ phù hợp với sản phẩm
+SME1254,P-VPB-AGR,1,Đạt điều kiện hồ sơ
+SME1254,P-VPB-ECOM,0,Sản phẩm không áp dụng cho ngành này
+SME1254,P-VPB-GROW,1,Đạt điều kiện hồ sơ
+SME1254,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh
+SME1295,P-VPB-REV,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-LIMIT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-OD-TSBD,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-OD-HDDT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-FACT,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-PO,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-SCF,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-EXP,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-AGR,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-ECOM,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-GROW,0,Đang có nợ quá hạn - kênh không nhận hồ sơ mới
+SME1295,P-VPB-HKD,0,Sản phẩm chỉ dành cho hộ kinh doanh

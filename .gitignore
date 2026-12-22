@@ -1,0 +1,24 @@
+.venv/
+.env
+*.db
+*.db-*
+__pycache__/
+.pytest_cache/
+/var/
+# Bi mat, du lieu, file tam
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.xlsx
+*.csv
+*.log
+*.bundle
+*.zip
+*.tmp
+# Ban sao sach de keo tha len GitHub, tao lai bang git archive
+/DUA_LEN_GITHUB/
+# Dataset ban to chuc co trong kho nhom (private). Chi doc, khong sua
+!/H4B*/**
