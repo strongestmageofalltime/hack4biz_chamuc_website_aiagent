@@ -77,3 +77,4 @@
 | Email báo tin nhắn không chứa nội dung tin | Yêu cầu không đưa thông tin tài chính nhạy cảm vào email |
 | Tỷ lệ AI tự trả lời = câu trợ lý trả lời ÷ câu trợ lý tiếp nhận; thời gian phản hồi không tính yêu cầu RM chủ động mở | Định nghĩa ghi trên trang thống kê để không bị hiểu nhầm |
 
+| Điều kiện viết cho RM có mã hóa đơn ("Trước khi vay, hỏi khách hàng trả sớm hóa đơn …") hiện cho doanh nghiệp bằng lời nói với họ ("anh/chị có thể đề nghị bên mua…"); chỉ đổi lời khi đọc, không đổi điều kiện đã lưu | Kiểm thử cuối QA-D03: doanh nghiệp không rõ ai phải hỏi ai; bản RM và người duyệt giữ nguyên để truy vết |

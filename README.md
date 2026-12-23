@@ -92,7 +92,7 @@ Máy cài bằng `MO_WEB.bat` cần thêm thư viện kiểm thử: `.venv\Scrip
 .venv\Scripts\python -B scripts\profile_dataset.py
 ```
 
-Lần lượt là: toàn bộ kiểm thử, đối chiếu bộ luyện tập của ban tổ chức, so mã băm để chắc dataset không bị đổi, và kiểm chất lượng dữ liệu (khóa trùng, khóa ngoại, số dư cộng trừ khớp). Sao lưu cơ sở dữ liệu: `.venv\Scripts\python manage.py backup`. Kết quả mới nhất ở [docs/06-testing/TESTING.md](docs/06-testing/TESTING.md).
+Lần lượt là: toàn bộ kiểm thử, đối chiếu bộ luyện tập của ban tổ chức, so mã băm để chắc dataset không bị đổi, và kiểm chất lượng dữ liệu (khóa trùng, khóa ngoại, số dư cộng trừ khớp). Sao lưu cơ sở dữ liệu: `.venv\Scripts\python manage.py backup`. Kết quả mới nhất ở [docs/06-testing/BAO_CAO_KIEM_THU.md](docs/06-testing/BAO_CAO_KIEM_THU.md) (báo cáo kiểm thử chính thức, kèm bằng chứng ở `docs/06-testing/evidence/`).
 
 Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng lãi suất trần trong danh mục khi chưa có báo giá.
 
@@ -159,4 +159,4 @@ Mỗi kết luận có dòng **độ nhạy**: chạy lại với dòng thu th�
 
 ## Tài liệu
 
-[Sản phẩm](docs/01-product/PRODUCT.md) · [Đề xuất tính năng](docs/01-product/DE_XUAT_TINH_NANG.md) · [Phản biện nghiệp vụ](docs/01-product/PHAN_BIEN_NGHIEP_VU.md) · [Kiến trúc](docs/02-architecture/ARCHITECTURE.md) · [API](docs/03-api/API.md) · [Kiểm thử](docs/06-testing/TESTING.md) · [Kiểm định tổng thể](docs/06-testing/KIEM_DINH_TONG_THE.md) · [Đánh giá theo tiêu chí chấm](docs/06-testing/DANH_GIA_GIAM_KHAO.md) · [Prompt Engineering](docs/04-ai/PROMPT_ENGINEERING.md) · [Vận hành](docs/09-operations/RUNBOOK.md) · [Tiến độ](docs/08-management/PROGRESS.md) · [Bàn giao](docs/08-management/HANDOFF.md) · [Quyết định](docs/08-management/DECISION_LOG.md)
+[Sản phẩm](docs/01-product/PRODUCT.md) · [Đề xuất tính năng](docs/01-product/DE_XUAT_TINH_NANG.md) · [Phản biện nghiệp vụ](docs/01-product/PHAN_BIEN_NGHIEP_VU.md) · [Kiến trúc](docs/02-architecture/ARCHITECTURE.md) · [API](docs/03-api/API.md) · [Báo cáo kiểm thử](docs/06-testing/BAO_CAO_KIEM_THU.md) · [Kiểm thử](docs/06-testing/TESTING.md) · [Kiểm định tổng thể](docs/06-testing/KIEM_DINH_TONG_THE.md) · [Đánh giá theo tiêu chí chấm](docs/06-testing/DANH_GIA_GIAM_KHAO.md) · [Prompt Engineering](docs/04-ai/PROMPT_ENGINEERING.md) · [Vận hành](docs/09-operations/RUNBOOK.md) · [Tiến độ](docs/08-management/PROGRESS.md) · [Bàn giao](docs/08-management/HANDOFF.md) · [Quyết định](docs/08-management/DECISION_LOG.md)

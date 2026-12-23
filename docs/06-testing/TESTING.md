@@ -8,7 +8,7 @@ Chạy lại lần cuối ngày 23/12/2026 (bộ tính 1.2.0) trên Windows 10, 
 
 | Lệnh | Kết quả |
 |---|---|
-| `python scripts\run_tests.py` | 186 đạt: AI 17, API 58, tính toán 46, giao diện 36, khởi động 8, tư vấn trực tuyến 21 |
+| `python scripts\run_tests.py` | 188 đạt: AI 17, API 58, tính toán 46, giao diện 36, khởi động 8, tư vấn trực tuyến 23 |
 | `python -B scripts\check_practice.py` | Số dư khớp 50/50; đủ điều kiện khớp 684/684; lý do đầu tiên khớp 684/684 (từ 23/12/2026, trước đó 671/684) |
 | `python -B scripts\audit_dataset.py` | 1.350 hồ sơ: số dư thấp nhất, tuần đáy, mức an toàn, nhu cầu vốn, tuần âm đầu tiên đều khớp luật tham chiếu 1.350/1.350; 0 vi phạm bất biến |
 | `python -B scripts\profile_dataset.py` | 0 lỗi toàn vẹn (khóa trùng, khóa ngoại, số dư cộng trừ, doanh thu 12 tháng) |

@@ -1,0 +1,32 @@
+[
+ {
+  "name": "GET /smes",
+  "requests": 200,
+  "workers": 10,
+  "errors": 0,
+  "p50_ms": 288,
+  "p95_ms": 477,
+  "max_ms": 660,
+  "rps": 32.6
+ },
+ {
+  "name": "GET messages?after",
+  "requests": 300,
+  "workers": 15,
+  "errors": 0,
+  "p50_ms": 380,
+  "p95_ms": 515,
+  "max_ms": 633,
+  "rps": 38.6
+ },
+ {
+  "name": "POST assessments SME0009",
+  "requests": 10,
+  "workers": 2,
+  "errors": 0,
+  "p50_ms": 160,
+  "p95_ms": 169,
+  "max_ms": 193,
+  "rps": 13.7
+ }
+]

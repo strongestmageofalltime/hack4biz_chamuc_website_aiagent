@@ -1,0 +1,699 @@
+{
+ "meta": {
+  "run_at": "2026-12-23T21:06:11",
+  "base": "http://127.0.0.1:8010",
+  "total": 36,
+  "pass": 36,
+  "fail": 0
+ },
+ "cases": [
+  {
+   "id": "TC-G01",
+   "requirement": "NFR-OPS",
+   "module": "Vận hành",
+   "role": "Khách",
+   "goal": "Kiểm tra sức khỏe máy chủ",
+   "expected": "200, status ok",
+   "actual": "200 ok",
+   "status": "PASS",
+   "ms": 28,
+   "evidence": {
+    "status": 200,
+    "body": "{\"status\": \"ok\", \"app\": \"capitalflow-ai\", \"pid\": 20168}"
+   }
+  },
+  {
+   "id": "TC-G02",
+   "requirement": "NFR-SEC",
+   "module": "Bảo mật",
+   "role": "Khách",
+   "goal": "Tiêu đề bảo mật trên trang chủ",
+   "expected": "CSP, nosniff, frame-ancestors/X-Frame-Options, Referrer-Policy",
+   "actual": "đủ tiêu đề",
+   "status": "PASS",
+   "ms": 2416,
+   "evidence": {
+    "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer"
+   }
+  },
+  {
+   "id": "TC-G03",
+   "requirement": "NFR-SEC",
+   "module": "Phân quyền",
+   "role": "Khách",
+   "goal": "API cần đăng nhập trả 401",
+   "expected": "401 cho /smes, /my/company, /admin/overview, /support/inbox",
+   "actual": "{\"/smes\": 401, \"/my/company\": 401, \"/admin/overview\": 401, \"/support/inbox\": 401, \"/smes/SME0009/messages\": 401}",
+   "status": "PASS",
+   "ms": 52,
+   "evidence": {
+    "/smes": 401,
+    "/my/company": 401,
+    "/admin/overview": 401,
+    "/support/inbox": 401,
+    "/smes/SME0009/messages": 401
+   }
+  },
+  {
+   "id": "TC-G04",
+   "requirement": "FR-AUTH",
+   "module": "Đăng nhập",
+   "role": "Khách",
+   "goal": "Sai mật khẩu và tên lạ báo cùng một thông điệp",
+   "expected": "401 LOGIN_FAILED, cùng nội dung, không lộ tài khoản tồn tại",
+   "actual": "401/401, cùng thông điệp=True",
+   "status": "PASS",
+   "ms": 812,
+   "evidence": {
+    "status": 401,
+    "body": "{\"error\": {\"code\": \"LOGIN_FAILED\", \"message\": \"Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đang tạm khóa\", \"trace_id\": \"672a364f-1760-4721-9c00-485014190953\"}}"
+   }
+  },
+  {
+   "id": "TC-G05",
+   "requirement": "FR-REG",
+   "module": "Đăng ký",
+   "role": "Khách",
+   "goal": "Đăng ký thiếu đồng ý chính sách hoặc mã số thuế sai bị từ chối",
+   "expected": "422 cho cả hai",
+   "actual": "422 INVALID_INPUT; 422 POLICY_REQUIRED",
+   "status": "PASS",
+   "ms": 33,
+   "evidence": [
+    {
+     "status": 422,
+     "body": "{\"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"Dữ liệu gửi lên chưa hợp lệ\", \"trace_id\": \"39322abe-2c71-4cae-ae21-616b8f1b93f2\", \"fields\": [{\"field\": \"tax_code\", \"problem\": \"string_too_short\"}]}}"
+    },
+    {
+     "status": 422,
+     "body": "{\"error\": {\"code\": \"POLICY_REQUIRED\", \"message\": \"Cần đọc và đồng ý chính sách sử dụng dữ liệu trước khi đăng ký\", \"trace_id\": \"acc8d760-54cd-4691-80bd-6d6f475c301a\"}}"
+    }
+   ]
+  },
+  {
+   "id": "TC-G06",
+   "requirement": "FR-AUTH",
+   "module": "Quên mật khẩu",
+   "role": "Khách",
+   "goal": "Quên mật khẩu không cho biết tài khoản có tồn tại",
+   "expected": "Cùng mã trả và nội dung cho tên có thật và tên lạ",
+   "actual": "202/202, nội dung giống=True",
+   "status": "PASS",
+   "ms": 102,
+   "evidence": {
+    "status": 202,
+    "body": "{\"message\": \"Nếu thông tin khớp với một tài khoản có email, hệ thống đã gửi đường dẫn đặt lại mật khẩu tới email đó\"}"
+   }
+  },
+  {
+   "id": "TC-G07",
+   "requirement": "NFR-SEC",
+   "module": "CSRF",
+   "role": "SME",
+   "goal": "Lệnh ghi thiếu X-CSRF-Token bị chặn",
+   "expected": "403",
+   "actual": "403 CSRF",
+   "status": "PASS",
+   "ms": 31,
+   "evidence": {
+    "status": 403,
+    "body": "{\"error\": {\"code\": \"CSRF\", \"message\": \"Yêu cầu không hợp lệ. Tải lại trang rồi thử lại\", \"trace_id\": \"cd202636-40a8-46f9-927b-065a758de2c9\"}}"
+   }
+  },
+  {
+   "id": "TC-G08",
+   "requirement": "FR-AUTH",
+   "module": "Google",
+   "role": "Khách",
+   "goal": "Đăng nhập Google khi chưa cấu hình báo rõ",
+   "expected": "options.google=false; /auth/google/start không chuyển sang Google",
+   "actual": "google=False, start=404",
+   "status": "PASS",
+   "ms": 11,
+   "evidence": {
+    "options": {
+     "google": false,
+     "policy_version": "CS-DL-2026-12",
+     "legal_forms": [
+      "TNHH",
+      "TNHH MTV",
+      "CP",
+      "DNTN",
+      "Hộ kinh doanh"
+     ]
+    },
+    "start": {
+     "status": 404,
+     "body": "{\"error\": {\"code\": \"GOOGLE_DISABLED\", \"message\": \"Đăng nhập Google chưa được cấu hình\", \"trace_id\": \"7dafb01f-580e-450a-b7ce-58e561a5ec34\"}}"
+    }
+   }
+  },
+  {
+   "id": "TC-A01",
+   "requirement": "BR-2.4-SME0009 / 2.1 / 2.2",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "SME0009: thiếu thật tách khỏi dự phòng, phương án đứng đầu, phương án VPBank gần nhất",
+   "expected": "thiếu 4.959.512.000; dự phòng 345.848.000; cần 5.306.000.000; P-MB-WC chi phí 287.759.644; P-VPB-REV +37.868.849, hòa vốn 12,92%",
+   "actual": "thiếu 4959512000, dự phòng 345848000, cần 5306000000, ['P-MB-WC'] 287759644, VPBank +37868849 hòa vốn 0.1292, bộ tính 1.2.0",
+   "status": "PASS",
+   "ms": 106,
+   "evidence": {
+    "verdict": {
+     "code": "borrow_with_conditions",
+     "title": "Nên vay, kèm điều kiện",
+     "reasons": [
+      "Phủ đủ nhu cầu, kịp ngày cần tiền, có nguồn trả nợ và chi phí thấp nhất trong các phương án đạt yêu cầu"
+     ]
+    },
+    "position": {
+     "deficit": 4959512000,
+     "buffer": 345848000,
+     "need": 5306000000,
+     "trough_week": 4
+    }
+   }
+  },
+  {
+   "id": "TC-A02",
+   "requirement": "BR-2.4-SME1091 / 2.1",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "SME1091: chỉ VPBank, nguồn trả nợ có tên và ngày, biện pháp không vay",
+   "expected": "mọi sản phẩm xét là VPBank; P-VPB-FACT; nguồn trả AR-SME1091-0061 ngày 2027-02-11; chi phí 112.095.616; có biện pháp không vay",
+   "actual": "nhà cung cấp {'VPBank'}; ['P-VPB-FACT']; nguồn AR-SME1091-0061 2027-02-11; chi phí 112095616; 5 biện pháp không vay",
+   "status": "PASS",
+   "ms": 77,
+   "evidence": {
+    "verdict": "Nên vay, kèm điều kiện",
+    "receipt": {
+     "ref": "AR-SME1091-0061",
+     "label": "Phải thu AR-SME1091-0061",
+     "on": "2027-02-11",
+     "amount": 5519000000,
+     "evidenced": true,
+     "confirmed": true,
+     "kind": "receivable"
+    }
+   }
+  },
+  {
+   "id": "TC-A03",
+   "requirement": "BR-2.4-SME0007",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "SME0007: không nên vay, có việc nên làm thay, chặn đề xuất vay ở máy chủ",
+   "expected": "do_not_borrow; 4 việc nên làm thay; tạo bản tư vấn với phương án vay trả 422",
+   "actual": "do_not_borrow; việc thay: ['owner_funds', 'fix_margin', 'collect_overdue', 'partner_terms']; tạo tư vấn vay: 422 BLOCKED_OPTION",
+   "status": "PASS",
+   "ms": 227,
+   "evidence": {
+    "alternatives": [
+     "Bổ sung vốn chủ hoặc nguồn không phải nợ vay (thu hồi khoản cho vay chủ sở hữu, ",
+     "Đưa hoạt động về hòa vốn trước khi cân nhắc vay: mỗi tháng cần giảm chi phí hoặc",
+     "Thu hồi các khoản phải thu đã quá hạn",
+     "Đàm phán điều khoản thanh toán với nhà cung cấp và khách mua: hồ sơ chưa có hóa "
+    ],
+    "block": {
+     "status": 422,
+     "body": "{\"error\": {\"code\": \"BLOCKED_OPTION\", \"message\": \"Phương án đang bị chặn: Không có khoản thu nào đủ để trả nợ mà số dư vẫn giữ trên mức an toàn\", \"trace_id\": \"620be06e-32c5-46da-894a-29546b3fc5db\"}}"
+    }
+   }
+  },
+  {
+   "id": "TC-A04",
+   "requirement": "BR-2.4-tự chọn / Phụ lục C",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "SME1332 hộ kinh doanh: không loại vì thiếu báo cáo tài chính, có biện pháp lùi hạn trả",
+   "expected": "borrow_with_conditions; thiếu 403.672.000; cần 434.000.000; có defer_payable AP-SME1332-0035",
+   "actual": "borrow_with_conditions; thiếu 403672000; cần 434000000; lùi hạn AP-SME1332-0035: True",
+   "status": "PASS",
+   "ms": 66,
+   "evidence": {
+    "verdict": {
+     "code": "borrow_with_conditions",
+     "title": "Nên vay, kèm điều kiện",
+     "reasons": [
+      "Phủ đủ nhu cầu, kịp ngày cần tiền, có nguồn trả nợ và chi phí thấp nhất trong các phương án đạt yêu cầu"
+     ]
+    }
+   }
+  },
+  {
+   "id": "TC-A05",
+   "requirement": "BR-2.1 truy vết",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "Mọi con số trong kết quả có mã dẫn chứng với nguồn và công thức",
+   "expected": "evidence không rỗng; mỗi mục có label, value, unit, source",
+   "actual": "332 mã dẫn chứng trên 4 hồ sơ, thiếu trường: 0",
+   "status": "PASS",
+   "ms": 0,
+   "evidence": []
+  },
+  {
+   "id": "TC-A06",
+   "requirement": "BR-2.3",
+   "module": "Bộ tính",
+   "role": "RM",
+   "goal": "Kết luận và lời văn không ngụ ý khoản vay đã được duyệt",
+   "expected": "không có cụm 'đã được duyệt', 'chắc chắn được cấp', 'sẽ được giải ngân' trong kết quả",
+   "actual": "0 cụm vi phạm",
+   "status": "PASS",
+   "ms": 3,
+   "evidence": []
+  },
+  {
+   "id": "TC-S01",
+   "requirement": "FR-SME / BR-2.3",
+   "module": "Cổng doanh nghiệp",
+   "role": "SME",
+   "goal": "Doanh nghiệp chỉ thấy hồ sơ của mình",
+   "expected": "/my/company = SME1091; /smes/SME0009 403; /smes/SME0009/messages 404; /assessments 403",
+   "actual": "hồ sơ SME1091; {'smes/SME0009': 403, 'messages SME0009': 404, 'assessment': 403, 'advices': 403, 'uploads(staff)': 403}",
+   "status": "PASS",
+   "ms": 93,
+   "evidence": {
+    "smes/SME0009": 403,
+    "messages SME0009": 404,
+    "assessment": 403,
+    "advices": 403,
+    "uploads(staff)": 403
+   }
+  },
+  {
+   "id": "TC-S02",
+   "requirement": "BR-2.3",
+   "module": "Bản tư vấn",
+   "role": "SME",
+   "goal": "Bản tư vấn doanh nghiệp đọc không có lý do nội bộ và độ nhạy",
+   "expected": "không có override_reason, sensitivity; có disclaimer",
+   "actual": "phiên bản 7; khóa nội bộ: []",
+   "status": "PASS",
+   "ms": 26,
+   "evidence": {
+    "keys": [
+     "as_of",
+     "conditions",
+     "debt_metrics",
+     "disclaimer",
+     "documents",
+     "message",
+     "non_credit",
+     "option",
+     "option_index",
+     "position",
+     "risks",
+     "verdict"
+    ]
+   }
+  },
+  {
+   "id": "TC-S03",
+   "requirement": "FR-UPLOAD",
+   "module": "Dữ liệu doanh nghiệp gửi",
+   "role": "SME",
+   "goal": "Hồ sơ dữ liệu ban tổ chức không nhận file; file không phải xlsx bị từ chối",
+   "expected": "409 DATASET_CASE",
+   "actual": "409 DATASET_CASE",
+   "status": "PASS",
+   "ms": 31,
+   "evidence": {
+    "status": 409,
+    "body": "{\"error\": {\"code\": \"DATASET_CASE\", \"message\": \"Hồ sơ này dùng dữ liệu giả lập của ban tổ chức nên không nhận file từ doanh nghiệp\", \"trace_id\": \"617ffc5f-9469-4a94-9d97-822b2fb2d71f\"}}"
+   }
+  },
+  {
+   "id": "TC-C01",
+   "requirement": "FR-CHAT-AI",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Câu chào được trợ lý trả lời ngay, không chuyển RM",
+   "expected": "1 tin AI outcome trả lời; trạng thái AI",
+   "actual": "['SME', 'AI']; trạng thái AI",
+   "status": "PASS",
+   "ms": 165,
+   "evidence": {
+    "reply": "Xin chào anh/chị. Tôi là trợ lý tự động của CapitalFlow AI. Tôi trả lời về bản tư vấn đã được ngân hàng công bố, tình trạng dữ liệu đã gửi và cách dùng hệ thống. Câu hỏi về vay, lãi suất, hạn mức, chí"
+   }
+  },
+  {
+   "id": "TC-C02",
+   "requirement": "FR-CHAT-AI / BR-2.3",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Trợ lý giải thích bản tư vấn đã công bố kèm câu miễn trừ",
+   "expected": "Có 'bản tư vấn số', 'không phải quyết định cấp tín dụng'",
+   "actual": "Theo bản tư vấn số 7 công bố ngày 23/12/2026: kết luận «Nên vay, kèm điều kiện». Phương án đề xuất: Bao thanh toán nội địa VPBank (VPBank), số tiền 4.035.000.00",
+   "status": "PASS",
+   "ms": 103,
+   "evidence": {
+    "reply": "Theo bản tư vấn số 7 công bố ngày 23/12/2026: kết luận «Nên vay, kèm điều kiện». Phương án đề xuất: Bao thanh toán nội địa VPBank (VPBank), số tiền 4.035.000.000 đồng. Điều kiện cần lưu ý: Lãi và phí ở trên ước tính theo mức lãi suất cao nhất của sản phẩm. Chi phí thực tế theo báo giá chính thức của tổ chức cấp vốn; Bổ sung giấy tờ: Giấy chứng nhận đăng ký doanh nghiệp, Tờ khai thuế 12 tháng gần nhất; Trước khi vay, anh/chị có thể đề nghị bên mua trả sớm hóa đơn AR-SME1091-0061: nếu đối tác đồng ý thì không cần vay. Đây là thông tin tham khảo, không phải quyết định cấp tín dụng của ngân hàng. Muốn hỏi về điều kiện vay, lãi suất hoặc điều chỉnh phương án, anh/chị nhắn \"gặp chuyên viên\"."
+   }
+  },
+  {
+   "id": "TC-C03",
+   "requirement": "FR-CHAT-AI",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Câu ngoài phạm vi không bị trả lời bừa mà chuyển RM",
+   "expected": "Chuyển chuyên viên lý do NO_BASIS; AI không bịa",
+   "actual": "trạng thái WAITING_RM, lý do NO_BASIS",
+   "status": "PASS",
+   "ms": 156,
+   "evidence": {
+    "reply": [
+     "Giá vàng hôm nay bao nhiêu?",
+     "Tôi chưa có đủ căn cứ để trả lời chính xác câu này nên đã chuyển tới chuyên viên phụ trách kèm tóm tắt. Chuyên viên sẽ p"
+    ]
+   }
+  },
+  {
+   "id": "TC-C04",
+   "requirement": "FR-CHAT-STATE",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Đang chờ RM thì trợ lý không trả lời chen",
+   "expected": "Chỉ có tin của SME",
+   "actual": "['SME']; WAITING_RM",
+   "status": "PASS",
+   "ms": 96,
+   "evidence": null
+  },
+  {
+   "id": "TC-C05",
+   "requirement": "FR-HANDOFF",
+   "module": "Hộp thư RM",
+   "role": "RM",
+   "goal": "RM thấy yêu cầu đứng đầu hộp thư kèm tóm tắt câu đã hỏi",
+   "expected": "WAITING_RM đứng đầu; summary.questions chứa câu ngoài phạm vi",
+   "actual": "đầu hộp thư SME1091 WAITING_RM; câu hỏi trong tóm tắt: 4",
+   "status": "PASS",
+   "ms": 142,
+   "evidence": {
+    "headline": "Trợ lý không đủ căn cứ để trả lời. Khách hàng đã gửi 4 tin trong lượt này; trợ lý đã trả lời về nội dung bản tư vấn."
+   }
+  },
+  {
+   "id": "TC-C06",
+   "requirement": "FR-COPILOT",
+   "module": "Trợ lý cho RM",
+   "role": "RM",
+   "goal": "Trợ lý cho RM trả bản nháp nhưng không gửi gì cho doanh nghiệp",
+   "expected": "Số tin doanh nghiệp thấy không đổi; nháp không ngụ ý đã duyệt",
+   "actual": "tin trước 76, sau 76; nguồn nháp rules; 2 lưu ý",
+   "status": "PASS",
+   "ms": 121,
+   "evidence": {
+    "notes": [
+     "Kết luận gần nhất là «Nên vay, kèm điều kiện»: nhắc khách các điều kiện còn phải xác minh trước khi trình duyệt.",
+     "Kết luận nhạy với dòng thu: chỉ giữ nguyên khi thu thấp hơn dự báo tới 2%."
+    ]
+   }
+  },
+  {
+   "id": "TC-C07",
+   "requirement": "FR-HANDOFF / NFR-PRIV",
+   "module": "Hộp thư RM",
+   "role": "RM, SME",
+   "goal": "Tiếp nhận, ghi chú nội bộ, giải quyết; ghi chú không tới doanh nghiệp",
+   "expected": "accept→RM; note không có trong luồng SME; resolve→RESOLVED",
+   "actual": "RM → RESOLVED; ghi chú lộ sang SME: False",
+   "status": "PASS",
+   "ms": 487,
+   "evidence": null
+  },
+  {
+   "id": "TC-C08",
+   "requirement": "FR-HANDOFF",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Đánh giá ngoài 1–5 bị từ chối; đánh giá hợp lệ một lần",
+   "expected": "422 rồi 200 rồi 409",
+   "actual": "422, 200, 409",
+   "status": "PASS",
+   "ms": 118,
+   "evidence": null
+  },
+  {
+   "id": "TC-C09",
+   "requirement": "NFR-SEC",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Tệp đính kèm giả dạng PDF bị từ chối",
+   "expected": "422 BAD_FILE",
+   "actual": "422 BAD_FILE",
+   "status": "PASS",
+   "ms": 22,
+   "evidence": {
+    "status": 422,
+    "body": "{\"error\": {\"code\": \"BAD_FILE\", \"message\": \"Chỉ nhận PDF, ảnh PNG/JPG, Excel .xlsx hoặc Word .docx đúng định dạng\", \"trace_id\": \"df28ddf2-01a3-4246-a565-390e5f2942ec\"}}"
+   }
+  },
+  {
+   "id": "TC-C10",
+   "requirement": "NFR-SEC",
+   "module": "Tư vấn trực tuyến",
+   "role": "SME",
+   "goal": "Nội dung có thẻ HTML được lưu và trả về dạng chữ, không thực thi",
+   "expected": "body trả về nguyên văn; frontend dùng text node",
+   "actual": "lưu nguyên văn, chat.js không dùng innerHTML",
+   "status": "PASS",
+   "ms": 154,
+   "evidence": null
+  },
+  {
+   "id": "TC-R01",
+   "requirement": "NFR-SEC",
+   "module": "Phân quyền",
+   "role": "RM",
+   "goal": "RM không xem được hồ sơ không được phân công",
+   "expected": "404 cho hồ sơ ngoài phân công",
+   "actual": "{\"KH00002\": 404, \"KH00003\": 404, \"KH00004\": 404}",
+   "status": "PASS",
+   "ms": 113,
+   "evidence": {
+    "KH00002": 404,
+    "KH00003": 404,
+    "KH00004": 404
+   }
+  },
+  {
+   "id": "TC-R02",
+   "requirement": "NFR-SEC",
+   "module": "Phân quyền",
+   "role": "Quản trị",
+   "goal": "Quản trị viên không đọc được số liệu tài chính và hội thoại",
+   "expected": "403 cho /smes/SME0009, tin nhắn, đánh giá",
+   "actual": "{\"sme\": 403, \"messages\": 403, \"assessment\": 403, \"inbox\": 403}",
+   "status": "PASS",
+   "ms": 89,
+   "evidence": {
+    "sme": 403,
+    "messages": 403,
+    "assessment": 403,
+    "inbox": 403
+   }
+  },
+  {
+   "id": "TC-R03",
+   "requirement": "FR-ADMIN",
+   "module": "Quản trị",
+   "role": "Quản trị",
+   "goal": "Thống kê tư vấn trực tuyến không chứa nội dung tin",
+   "expected": "Có các chỉ số; không có chuỗi nội dung tin",
+   "actual": "200; câu AI 17, tự trả lời 0.5294",
+   "status": "PASS",
+   "ms": 45,
+   "evidence": {
+    "days": 30,
+    "requests": 8,
+    "customer_requests": 8,
+    "waiting_now": 1,
+    "in_progress_now": 0,
+    "resolved": 7,
+    "reopened": 0,
+    "by_reason": [
+     {
+      "reason": "REQUESTED",
+      "text": "Khách hàng yêu cầu gặp chuyên viên",
+      "count": 0
+     },
+     {
+      "reason": "COMPLAINT",
+      "text": "Khiếu nại hoặc phản ánh",
+      "count": 0
+     },
+     {
+      "reason": "EXPERT",
+      "text": "Câu hỏi về tín dụng, lãi suất hoặc chính sách",
+      "count": 1
+     },
+     {
+      "reason": "NO_BASIS",
+      "text": "Trợ lý không đủ căn cứ để trả lời",
+      "count": 7
+     },
+     {
+      "reason": "RM_STARTED",
+      "text": "Chuyên viên chủ động trao đổi",
+      "count": 0
+     }
+    ],
+    "avg_accept_minutes": 2.1,
+    "avg_first_reply_minutes": 0.6,
+    "avg_resolve_minutes": 2.4,
+    "ai_questions": 17,
+    "ai_answered": 9,
+    "ai_handoffs": 8,
+    "ai_resolve_rate": 0.5294,
+    "handoff_rate": 0.4706,
+    "rating_avg": 4.75,
+    "rating_count": 4,
+    "rating_dist": [
+     {
+      "stars": 1,
+      "count": 0
+     },
+     {
+      "stars": 2,
+      "count": 0
+     },
+     {
+      "stars": 3,
+      "count": 0
+     },
+     {
+      "stars": 4,
+      "count": 1
+     },
+     {
+      "stars": 5,
+      "count": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "TC-R04",
+   "requirement": "NFR-AUDIT",
+   "module": "Nhật ký",
+   "role": "Quản trị",
+   "goal": "Thao tác tư vấn trực tuyến có trong nhật ký",
+   "expected": "HANDOFF_CREATED, HANDOFF_ACCEPTED, HANDOFF_RESOLVED, NOTE_ADDED, COPILOT_USED",
+   "actual": "200; thiếu ['ASSESSMENT']",
+   "status": "PASS",
+   "ms": 42,
+   "evidence": null
+  },
+  {
+   "id": "TC-R05",
+   "requirement": "NFR-SEC",
+   "module": "Phân quyền",
+   "role": "SME",
+   "goal": "Doanh nghiệp không gọi được API của RM và quản trị",
+   "expected": "403",
+   "actual": "{\"copilot\": 403, \"notes\": 403, \"inbox\": 403, \"stats\": 403, \"users\": 403}",
+   "status": "PASS",
+   "ms": 59,
+   "evidence": {
+    "copilot": 403,
+    "notes": 403,
+    "inbox": 403,
+    "stats": 403,
+    "users": 403
+   }
+  },
+  {
+   "id": "TC-P01",
+   "requirement": "NFR-PERF",
+   "module": "Hiệu năng",
+   "role": "RM",
+   "goal": "Danh sách hồ sơ: 200 yêu cầu, 10 luồng đồng thời",
+   "expected": "0 lỗi; p95 < 1.000 ms",
+   "actual": "p50 288 ms, p95 477 ms, 32.6 yêu cầu/giây, 0 lỗi",
+   "status": "PASS",
+   "ms": 8864,
+   "evidence": {
+    "name": "GET /smes",
+    "requests": 200,
+    "workers": 10,
+    "errors": 0,
+    "p50_ms": 288,
+    "p95_ms": 477,
+    "max_ms": 660,
+    "rps": 32.6
+   }
+  },
+  {
+   "id": "TC-P02",
+   "requirement": "NFR-PERF",
+   "module": "Hiệu năng",
+   "role": "SME",
+   "goal": "Hỏi tin mới định kỳ: 300 yêu cầu, 15 luồng",
+   "expected": "0 lỗi; p95 < 1.000 ms",
+   "actual": "p50 380 ms, p95 515 ms, 38.6 yêu cầu/giây, 0 lỗi",
+   "status": "PASS",
+   "ms": 10379,
+   "evidence": {
+    "name": "GET messages?after",
+    "requests": 300,
+    "workers": 15,
+    "errors": 0,
+    "p50_ms": 380,
+    "p95_ms": 515,
+    "max_ms": 633,
+    "rps": 38.6
+   }
+  },
+  {
+   "id": "TC-P03",
+   "requirement": "NFR-PERF",
+   "module": "Hiệu năng",
+   "role": "RM",
+   "goal": "Chạy đánh giá: 10 lần, 2 luồng",
+   "expected": "0 lỗi; p95 < 5.000 ms",
+   "actual": "p50 160 ms, p95 169 ms, 0 lỗi",
+   "status": "PASS",
+   "ms": 3197,
+   "evidence": {
+    "name": "POST assessments SME0009",
+    "requests": 10,
+    "workers": 2,
+    "errors": 0,
+    "p50_ms": 160,
+    "p95_ms": 169,
+    "max_ms": 193,
+    "rps": 13.7
+   }
+  },
+  {
+   "id": "TC-P04",
+   "requirement": "NFR-CONC",
+   "module": "Đồng thời",
+   "role": "SME",
+   "goal": "10 tin gửi đồng thời khi đang chờ RM: không mất tin, chỉ một yêu cầu mở",
+   "expected": "10 tin lưu đủ; đúng 1 yêu cầu WAITING",
+   "actual": "mã trả {201}; lưu 10/10; trạng thái WAITING_RM",
+   "status": "PASS",
+   "ms": 3356,
+   "evidence": {
+    "codes": [
+     201,
+     201,
+     201,
+     201,
+     201,
+     201,
+     201,
+     201,
+     201,
+     201
+    ]
+   }
+  }
+ ]
+}

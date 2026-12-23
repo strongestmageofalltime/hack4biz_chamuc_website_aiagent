@@ -140,7 +140,7 @@ function ratingForm(rid, done) {
   const stars = h("div", { class: "stars", role: "radiogroup", "aria-label": "Đánh giá cuộc tư vấn" });
   const paint = () => stars.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i < value); b.setAttribute("aria-checked", String(i + 1 === value)); });
   for (let i = 1; i <= 5; i++) stars.append(h("button", { type: "button", role: "radio", "aria-label": `${i} sao`, onclick: () => { value = i; paint(); } }, "★"));
-  const note = h("input", { maxlength: 1000, placeholder: "Góp ý thêm (không bắt buộc)" });
+  const note = h("input", { maxlength: 1000, placeholder: "Góp ý thêm (không bắt buộc)", "aria-label": "Góp ý thêm" });
   return h("div", { class: "chat-rate" }, h("b", {}, "Anh/chị hài lòng với cuộc tư vấn không?"), stars, note,
     action("Gửi đánh giá", async () => {
       if (!value) throw new Error("Chọn số sao trước khi gửi");
@@ -225,20 +225,20 @@ function requestPanel(c, t, refresh) {
       c.can_reopen && action("Mở lại yêu cầu", async () => { await api("POST", `/support/${r.id}/reopen`); await refresh(); }, { done: "Đã mở lại" })]);
     return wrap;
   }
-  const prio = h("select", {}, Object.entries(PRIORITY).map(([k, v]) => h("option", { value: k, selected: k === r.priority }, v)));
-  const cat = h("select", {}, Object.entries(CATEGORY).map(([k, v]) => h("option", { value: k, selected: k === r.category }, v)));
+  const prio = h("select", { "aria-label": "Mức ưu tiên" }, Object.entries(PRIORITY).map(([k, v]) => h("option", { value: k, selected: k === r.priority }, v)));
+  const cat = h("select", { "aria-label": "Phân loại" }, Object.entries(CATEGORY).map(([k, v]) => h("option", { value: k, selected: k === r.category }, v)));
   const save = () => api("PATCH", `/support/${r.id}`, { priority: prio.value, category: cat.value }).then(refresh).then(() => notify("Đã cập nhật phân loại")).catch((e) => notify(e.message, true));
   prio.onchange = save; cat.onchange = save;
   add(wrap, [h("div", { class: "form" }, control("Ưu tiên", prio), control("Phân loại", cat))]);
   if (r.status === "WAITING") add(wrap, [action("Tiếp nhận yêu cầu", async () => { await api("POST", `/support/${r.id}/accept`); await refresh(); }, { primary: true, done: "Đã tiếp nhận. Trợ lý AI ngừng trả lời doanh nghiệp" })]);
   const others = t.staff.filter((x) => x.id !== session.user.id);
   if (others.length) {
-    const to = h("select", {}, others.map((x) => h("option", { value: x.id }, x.full_name)));
-    const note = h("input", { maxlength: 2000, placeholder: "Ghi chú bàn giao (chỉ nội bộ)" });
+    const to = h("select", { "aria-label": "Chuyên viên nhận" }, others.map((x) => h("option", { value: x.id }, x.full_name)));
+    const note = h("input", { maxlength: 2000, placeholder: "Ghi chú bàn giao (chỉ nội bộ)", "aria-label": "Ghi chú bàn giao" });
     add(wrap, [h("details", {}, h("summary", {}, "Chuyển cho chuyên viên khác"), h("div", { class: "form" }, control("Chuyên viên", to), control("Ghi chú", note)),
       action("Chuyển", async () => { await api("POST", `/support/${r.id}/transfer`, { to_user_id: Number(to.value), note: note.value.trim() }); await refresh(); }, { done: "Đã chuyển yêu cầu" }))]);
   }
-  const res = h("input", { maxlength: 2000, placeholder: "Kết quả xử lý (chỉ nội bộ)" });
+  const res = h("input", { maxlength: 2000, placeholder: "Kết quả xử lý (chỉ nội bộ)", "aria-label": "Kết quả xử lý" });
   add(wrap, [h("details", {}, h("summary", {}, "Đánh dấu đã giải quyết"), control("Kết quả", res),
     action("Đã giải quyết", async () => { await api("POST", `/support/${r.id}/resolve`, { note: res.value.trim() }); await refresh(); },
       { ask: "Đánh dấu yêu cầu đã giải quyết? Doanh nghiệp được mời đánh giá và có thể mở lại.", done: "Đã đánh dấu giải quyết" }))]);
@@ -263,7 +263,7 @@ function copilotPanel(smeId, chat) {
 }
 
 function notePanel(smeId, chat) {
-  const text = h("textarea", { rows: 3, maxlength: 4000, placeholder: "Ghi chú chỉ chuyên viên ngân hàng thấy" });
+  const text = h("textarea", { rows: 3, maxlength: 4000, placeholder: "Ghi chú chỉ chuyên viên ngân hàng thấy", "aria-label": "Ghi chú nội bộ" });
   return h("div", {}, h("h2", {}, "Ghi chú nội bộ"), text,
     action("Lưu ghi chú", async () => {
       if (text.value.trim().length < 2) { invalid(text, "Nhập ghi chú"); throw new Error("Ghi chú không được để trống"); }

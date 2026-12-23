@@ -24,7 +24,23 @@ HOLIDAYS = (
 
 QUOTE_NOTE = "Xin báo giá thật: chi phí đang tính theo mức lãi trần của danh mục minh họa"
 # Câu viết cho RM, đổi lời khi doanh nghiệp đọc bản tư vấn. Nội dung giữ nguyên, chỉ bỏ ghi chú công việc nội bộ.
-CUSTOMER_TEXT = {QUOTE_NOTE: "Lãi và phí ở trên ước tính theo mức lãi suất cao nhất của sản phẩm. Chi phí thực tế theo báo giá chính thức của tổ chức cấp vốn"}
+CUSTOMER_TEXT = {QUOTE_NOTE: "Lãi và phí ở trên ước tính theo mức lãi suất cao nhất của sản phẩm. Chi phí thực tế theo báo giá chính thức của tổ chức cấp vốn",
+                 "Xác nhận giờ tiền về vì ngày nhận tiền sát hoặc trùng ngày phải chi":
+                 "Ngày nhận tiền vay sát hoặc trùng ngày phải chi: chuyên viên sẽ cùng anh/chị xác nhận giờ tiền về",
+                 "Cần các bên cấp vốn đồng ý cho vay cùng lúc": "Phương án gồm nhiều khoản vay, cần các tổ chức cấp vốn cùng đồng ý"}
+# Ghi chú có mã hóa đơn: viết cho RM ("hỏi khách hàng…"), bản doanh nghiệp đọc nói thẳng với doanh nghiệp
+_ASK = {"Trước khi vay, hỏi khách hàng trả sớm hóa đơn ": "Trước khi vay, anh/chị có thể đề nghị bên mua trả sớm hóa đơn ",
+        "Trước khi vay, hỏi nhà cung cấp cho lùi hạn trả hóa đơn ": "Trước khi vay, anh/chị có thể đề nghị nhà cung cấp cho lùi hạn trả hóa đơn "}
+
+
+def customer_text(condition: str) -> str:
+    """Lời doanh nghiệp đọc cho một điều kiện viết cho RM; điều kiện không có bản riêng giữ nguyên."""
+    if condition in CUSTOMER_TEXT:
+        return CUSTOMER_TEXT[condition]
+    for rm, sme in _ASK.items():
+        if condition.startswith(rm):
+            return sme + condition[len(rm):].replace(": nếu đồng ý thì không cần vay", ": nếu đối tác đồng ý thì không cần vay")
+    return condition
 
 
 def holiday(d: date) -> str | None:

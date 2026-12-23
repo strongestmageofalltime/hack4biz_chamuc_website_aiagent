@@ -4,7 +4,7 @@ from __future__ import annotations
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from ..domain.recommend import CUSTOMER_TEXT, debt_ratios
+from ..domain.recommend import customer_text, debt_ratios
 from ..models import PURPOSE, Advice, Assessment, Review, User, now
 from .cases import require_fresh
 from .core import AppError, audit, consent_state, latest_consent, require_consent, sme_for
@@ -165,7 +165,7 @@ def withdraw(db: Session, user: User, a: Advice, revision: int, reason: str) -> 
 def _for_customer(content: dict) -> dict:
     """Bản doanh nghiệp đọc: bỏ lý do nội bộ, đổi ghi chú công việc của RM thành lời giải thích cho khách."""
     out = {k: v for k, v in content.items() if k not in ("override_reason", "sensitivity")}
-    out["conditions"] = [CUSTOMER_TEXT.get(x, x) for x in content.get("conditions", [])]
+    out["conditions"] = [customer_text(x) for x in content.get("conditions", [])]
     return out
 
 

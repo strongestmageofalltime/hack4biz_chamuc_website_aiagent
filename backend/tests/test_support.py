@@ -231,3 +231,26 @@ def test_bot_account_cannot_sign_in(world):
     from app.main import app
     r = Client(app).post(f"{API}/auth/login", json={"username": support.BOT_USERNAME, "password": "!"})
     assert r.status_code == 401
+
+
+def test_customer_reads_conditions_addressed_to_them():
+    """QA-D03: điều kiện viết cho RM ("hỏi khách hàng…") được đổi thành lời nói với doanh nghiệp, giữ mã hóa đơn."""
+    from app.domain.recommend import QUOTE_NOTE, customer_text
+    rm = "Trước khi vay, hỏi khách hàng trả sớm hóa đơn AR-SME1091-0061: nếu đồng ý thì không cần vay"
+    out = customer_text(rm)
+    assert out.startswith("Trước khi vay, anh/chị có thể đề nghị bên mua trả sớm hóa đơn AR-SME1091-0061")
+    assert "hỏi khách hàng" not in out
+    assert "nhà cung cấp cho lùi hạn trả hóa đơn AP-1" in customer_text("Trước khi vay, hỏi nhà cung cấp cho lùi hạn trả hóa đơn AP-1: nếu đồng ý thì không cần vay")
+    assert customer_text(QUOTE_NOTE) != QUOTE_NOTE
+    assert customer_text("Bổ sung giấy tờ: Báo cáo thuế") == "Bổ sung giấy tờ: Báo cáo thuế"
+
+
+def test_every_chat_field_has_an_accessible_name():
+    """QA-D01/D02: mọi ô nhập trong trang tư vấn trực tuyến có nhãn cho trình đọc màn hình."""
+    import re
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[2] / "frontend" / "js" / "chat.js").read_text(encoding="utf-8")
+    fields = re.findall(r'h\("(?:input|textarea|select)", \{[^}]*\}', src)
+    assert fields
+    missing = [f for f in fields if "aria-label" not in f and 'type: "hidden"' not in f]
+    assert not missing, missing

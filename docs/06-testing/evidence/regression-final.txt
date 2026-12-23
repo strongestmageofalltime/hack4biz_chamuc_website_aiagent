@@ -1,0 +1,44 @@
+Dataset nguyên vẹn: 27/27 file trùng mã băm
+== test_ai.py (mã thoát 0)
+17 passed, 1 warning in 50.61s
+== test_api.py (mã thoát 0)
+58 passed, 1 warning in 220.84s (0:03:40)
+== test_domain.py (mã thoát 0)
+46 passed, 1 warning in 64.62s (0:01:04)
+== test_portal.py (mã thoát 0)
+36 passed, 1 warning in 127.10s (0:02:07)
+== test_start.py (mã thoát 0)
+8 passed, 1 warning in 50.35s
+== test_support.py (mã thoát 0)
+23 passed, 1 warning in 82.46s (0:01:22)
+Tổng thời gian 268 giây. Tất cả đạt
+Số dư: khớp 50/50
+Đủ điều kiện: khớp 684/684; lý do đầu tiên khớp 684/684
+Tập sản phẩm trong phạm vi trùng khớp: True
+ - doanh_thu_12_thang lệch tổng 12 tháng gần nhất quá 1%: 0 hồ sơ
+ - accounts_receivable: ô trống gia_tri_ngoai_te 76770/76855, ty_gia_quy_doi 76770/76855
+ - bank_accounts: ô trống ty_gia_quy_doi_minh_hoa 1350/1435, ghi_chu 1350/1435, ngay_dau_ky 85/1435, so_du_dau_ky_vnd 85/1435
+ - financing_products: ô trống lai_suat_thang_cong_khai 24/25, url_tham_chieu 15/25
+ - pain_points: ô trống sme_id 16/16
+ - sales_orders: ô trống ty_gia_quy_doi 135/135
+ - working_capital_cases: ô trống ngay_thu_vu_du_kien 1270/1350, ngay_chi_trong_yeu 145/1350
+ - cases.doanh_thu_12_thang_vnd: trung vị 42,435,723,000, ngoài Q3+3·IQR 0 hồ sơ, lớn nhất 128,396,620,000
+ - cases.tien_kha_dung_vnd: trung vị 402,171,000, ngoài Q3+3·IQR 49 hồ sơ, lớn nhất 10,750,553,000
+ - cases.du_no_hien_huu_vnd: trung vị 2,673,472,500, ngoài Q3+3·IQR 0 hồ sơ, lớn nhất 11,539,979,000
+ - cases.chi_phi_van_hanh_thang_vnd: trung vị 417,250,500, ngoài Q3+3·IQR 1 hồ sơ, lớn nhất 2,740,683,000
+ - phạm vi tư vấn: {'thi_truong': 1000, 'chi_vpbank': 350}
+ - nhóm nợ CIC: {'1': 955, '2': 319, '3': 26, '4': 31, '5': 19}
+
+Lỗi toàn vẹn: 0
+Đã chạy 1350 hồ sơ
+  Vị thế tiền mặt, số dư thấp nhất: khớp luật tham chiếu 1350/1350
+  Vị thế tiền mặt, tuần đáy: khớp luật tham chiếu 1350/1350
+  Vị thế tiền mặt, mức an toàn: khớp luật tham chiếu 1350/1350
+  Vị thế tiền mặt, nhu cầu vốn: khớp luật tham chiếu 1350/1350
+  Vị thế tiền mặt, tuần âm đầu tiên: khớp luật tham chiếu 1350/1350
+  Có phương án vay: 1111; thiếu hụt cơ cấu theo luật tham chiếu: 25
+Kết luận: borrow_with_conditions 1111, no_gap 120, do_not_borrow 117, buffer_only 2
+  thi_truong: borrow_with_conditions 826, no_gap 100, do_not_borrow 72, buffer_only 2
+  chi_vpbank: borrow_with_conditions 285, do_not_borrow 45, no_gap 20
+Vi phạm bất biến: 0
+Dataset nguyên vẹn: 27/27 file trùng mã băm

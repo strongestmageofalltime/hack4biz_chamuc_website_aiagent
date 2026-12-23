@@ -7,7 +7,7 @@ Tài liệu cho người vận hành. Chưa triển khai lên máy chủ thật 
 | # | Việc | Cách kiểm | Tình trạng 23/12/2026 |
 |---|---|---|---|
 | 1 | Dataset nguyên vẹn | `python -B scripts\verify_dataset.py` báo 27/27 | Đạt |
-| 2 | Kiểm thử tự động | `python scripts\run_tests.py` | 165/165 đạt |
+| 2 | Kiểm thử tự động | `python scripts\run_tests.py` | 188/188 đạt |
 | 3 | Đối chiếu bộ luyện tập | `python -B scripts\check_practice.py` | 50/50, 684/684 |
 | 4 | Kiểm toán 1.350 hồ sơ | `python -B scripts\audit_dataset.py` | 0 vi phạm bất biến |
 | 5 | Chất lượng dữ liệu | `python -B scripts\profile_dataset.py` | 0 lỗi toàn vẹn |
