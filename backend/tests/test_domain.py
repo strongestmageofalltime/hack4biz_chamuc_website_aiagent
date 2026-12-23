@@ -76,6 +76,17 @@ def test_practice_eligibility_all_rows(dataset, products):
     assert len(rows) == 684 and bad == []
 
 
+def test_practice_first_reason_all_rows(dataset, products):
+    """Lý do đầu tiên phải trùng nhãn của tập luyện tập: doanh thu sàn đang giữ xét ngay sau phạm vi, vay tuần hoàn dùng nhãn nguồn tài trợ."""
+    rows, prod = dataset.practice_eligibility(), {p["ma_san_pham"]: p for p in products}
+    cases = dataset.cases({r["case_id"] for r in rows})
+    def first(r):
+        e = el.evaluate(cases[r["case_id"]], prod[r["ma_san_pham"]])
+        return e.first.text if e.first else "Đạt điều kiện hồ sơ"
+    bad = [(r["case_id"], r["ma_san_pham"]) for r in rows if first(r) != r["ly_do"]]
+    assert bad == []
+
+
 # --- Bốn hồ sơ kiểm soát trên dữ liệu thật của ban tổ chức ---
 @pytest.mark.parametrize("sme,opening,low,trough,first,last,final,need", [
     ("SME0009", 679_344_000, -4_959_512_000, 4, 4, 20, 1_979_481_000, 5_306_000_000),
@@ -199,7 +210,7 @@ def test_inventory_does_not_replace_hard_collateral(snapshots, products):
 def test_all_reasons_are_listed_in_order(snapshots, products):
     e = el.evaluate(*_pair(snapshots, products, "SME1332", "P-VPB-FACT", no_qua_han="1"))
     order = [r.condition for r in e.reasons]
-    assert order == sorted(order) and {1, 2, 3, 4, 9} <= set(order)
+    assert order == sorted(order) and {1, 2, 3, 4, 9} <= set(order)  # nguồn của bao thanh toán không phải tín chấp nên vẫn đúng thứ tự số
 
 
 def test_missing_core_data_gives_insufficient(snapshots, products):
@@ -214,3 +225,93 @@ def test_every_evidence_reference_exists(snapshots, products):
         keys = list(r["position"]["evidence"].values()) + [k for c in r["causes"] for k in c["evidence"]] + [w["evidence"] for w in r["weeks"]]
         keys += [k for o in r["options"] for k in o["evidence"].values()] + [k for n in r["non_credit"] for k in n["evidence"].values()]
         assert set(keys) <= set(r["evidence"])
+
+
+def test_trade_credit_annual_cost():
+    from app.domain.recommend import trade_credit_cost
+    # 2% chiết khấu, nhận sớm 30 ngày: 0,02 / 0,98 × 365 / 30 ≈ 24,83%/năm
+    assert trade_credit_cost(Decimal("0.02"), 30) == Decimal("0.2483")
+    assert trade_credit_cost(Decimal("0.02"), 0) is None and trade_credit_cost(Decimal("0"), 30) is None
+
+
+def test_holidays_in_horizon():
+    from app.domain.recommend import holiday
+    assert holiday(date(2027, 2, 6)) == "Tết Nguyên đán" and holiday(date(2027, 2, 4)) and holiday(date(2027, 2, 10))
+    assert holiday(date(2027, 2, 11)) is None and holiday(date(2027, 1, 1)) == "Tết Dương lịch" and holiday(date(2027, 5, 1))
+    assert holiday(date(2027, 4, 16)).startswith("Giỗ Tổ")  # Bộ luật Lao động 2019 Điều 112: đủ 6 dịp nghỉ có trong 26 tuần
+
+
+def test_loan_recommendation_reports_debt_and_rollover(snapshots, products):
+    s = snapshots["SME1091"]
+    r = assess(s, products)
+    rec = r["recommendation"]
+    assert rec["kind"] == "loan"
+    m, debt = rec["debt_metrics"], int(s["profile"]["du_no_hien_huu_vnd"])
+    assert m["existing_debt"] == debt and m["total_debt"] == debt + r["options"][rec["index"]]["principal"]
+    assert Decimal(m["debt_to_revenue"]) == (Decimal(m["total_debt"]) / int(s["profile"]["doanh_thu_12_thang_vnd"])).quantize(Decimal("0.001"))
+    assert any("chưa gồm trả gốc" in x for x in rec["risks"])
+    for n in r["non_credit"]:
+        if n["kind"] == "early_collection":
+            assert n["days_earlier"] > 0 and Decimal(n["annual_cost"]) > 0
+
+
+def test_every_valid_option_carries_its_own_risks(snapshots, products):
+    r = assess(snapshots["SME1091"], products)
+    rec = r["recommendation"]
+    assert r["options"][rec["index"]]["risks"] == rec["risks"]
+    assert all(("risks" in o) and (o["risks"] == [] if o["problems"] else any("chưa gồm trả gốc" in x for x in o["risks"])) for o in r["options"])
+
+
+def test_inflow_sensitivity_reports_first_step_that_changes_verdict(snapshots, products):
+    """Rà soát 23/12/2026: thu giảm 5% làm đổi 45,7% kết luận của dataset, nên mỗi lần đánh giá ghi độ nhạy cho RM."""
+    from app.domain.recommend import SENSITIVITY_STEPS, inflow_sensitivity, scale_inflows
+    snap = snapshots["SME1091"]
+    base = assess(snap, products)["verdict"]["code"]
+    s = inflow_sensitivity(snap, products, None, "VPBank", base)
+    assert s["steps"] == list(SENSITIVITY_STEPS)
+    if s["pct"] is not None:
+        # Bước tìm được thật sự đổi kết luận, các bước nhỏ hơn thì không
+        assert assess(scale_inflows(snap, Decimal(100 - s["pct"]) / 100), products)["verdict"]["code"] == s["to"] != base
+        for p in SENSITIVITY_STEPS[:SENSITIVITY_STEPS.index(s["pct"])]:
+            assert assess(scale_inflows(snap, Decimal(100 - p) / 100), products)["verdict"]["code"] == base
+        # Kiểm định độc lập: chỉ biết kết luận đổi trong khoảng (held_pct, pct], nên phải báo cả mức cuối còn giữ
+        i = SENSITIVITY_STEPS.index(s["pct"])
+        assert s["held_pct"] == (SENSITIVITY_STEPS[i - 1] if i else 0)
+    else:
+        assert s["held_pct"] == SENSITIVITY_STEPS[-1]
+    # Không sửa số liệu gốc, khoản phải thu giữ nguyên
+    scaled = scale_inflows(snap, Decimal("0.9"))
+    assert scaled["receivables"] == snap["receivables"]
+    assert scaled["weeks"][0]["inflow"] == int(Decimal(snap["weeks"][0]["inflow"]) * Decimal("0.9"))
+    assert snap["weeks"][0]["inflow"] != scaled["weeks"][0]["inflow"] or snap["weeks"][0]["inflow"] == 0
+    assert inflow_sensitivity(snap, products, None, "VPBank", "insufficient_data")["pct"] is None
+
+
+def test_scale_inflows_keeps_receivable_items_in_excel_schedule():
+    from app.domain.recommend import scale_inflows
+    snap = {"weeks": [], "receivables": [{"ref": "HD1"}],
+            "items": [{"ref": "HD1", "direction": "in", "amount": 1000}, {"ref": "BAN#2", "direction": "in", "amount": 1000},
+                      {"ref": "LUONG", "direction": "out", "amount": 500}]}
+    out = scale_inflows(snap, Decimal("0.95"))
+    assert [i["amount"] for i in out["items"]] == [1000, 950, 500]
+    # Số hóa đơn tự chứa "#" (Excel cho phép) và dòng tách từ nó vẫn là chứng từ
+    snap = {"weeks": [], "receivables": [{"ref": "HD#1"}],
+            "items": [{"ref": "HD#1", "direction": "in", "amount": 1000}, {"ref": "HD#1#2", "direction": "in", "amount": 1000},
+                      {"ref": "HD", "direction": "in", "amount": 1000}]}
+    assert [i["amount"] for i in scale_inflows(snap, Decimal("0.95"))["items"]] == [1000, 1000, 950]
+
+
+def test_do_not_borrow_says_what_to_do_instead(snapshots, products):
+    """Hội đồng giám khảo 23/12/2026: SME0007 kết luận "Không nên vay" nhưng không nói nên làm gì thay thế (đề bài mục 2.4, 5.1).
+    Việc thay thế chỉ là phép tính trên số liệu hồ sơ, không đổi kết luận."""
+    r = assess(snapshots["SME0007"], products)
+    assert r["verdict"]["code"] == "do_not_borrow" and r["engine_version"] == "1.2.0"
+    kinds = [a["kind"] for a in r["alternatives"]]
+    assert kinds[:2] == ["owner_funds", "fix_margin"] and "partner_terms" in kinds
+    ev = r["evidence"]
+    owner = r["alternatives"][0]
+    assert ev[owner["evidence"][0]]["value"] == r["position"]["deficit"]
+    gap = next(a for a in r["alternatives"] if a["kind"] == "fix_margin")["evidence"][1]
+    assert ev[gap]["value"] * 12 >= -r["position"]["ebitda_12m"] > (ev[gap]["value"] - 1) * 12
+    # Kết luận khác không mang danh sách này
+    assert assess(snapshots["SME1091"], products)["alternatives"] == []

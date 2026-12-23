@@ -4,6 +4,7 @@ from __future__ import annotations
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from ..domain.recommend import CUSTOMER_TEXT, debt_ratios
 from ..models import PURPOSE, Advice, Assessment, Review, User, now
 from .cases import require_fresh
 from .core import AppError, audit, consent_state, latest_consent, require_consent, sme_for
@@ -57,10 +58,27 @@ def _content(assessment: Assessment, option_index: int | None, message: str, ove
                                          for n in r["non_credit"] if n["covers"]],
         "position": {k: v for k, v in r["position"].items() if k != "evidence"},
         "conditions": rec["conditions"] if rec and (chosen is None or option_index == default) else (chosen["notes"] if chosen else []),
-        "risks": rec["risks"] if rec and option_index == default else [],
+        "risks": rec["risks"] if rec and option_index == default else (chosen.get("risks", []) if chosen else []),
+        "debt_metrics": _debt_metrics(rec, chosen),
+        # Độ nhạy chỉ cho người soạn và người duyệt; doanh nghiệp không thấy (xem _for_customer)
+        "sensitivity": r.get("sensitivity"),
+        # Việc nên làm thay cho khoản vay, kèm số liệu đã giải mã để bản tư vấn đứng một mình được
+        "alternatives": [{"text": x["text"], "values": [{k: r["evidence"][e][k] for k in ("label", "value", "unit")} for e in x["evidence"]]}
+                         for x in r.get("alternatives") or []] if code == "do_not_borrow" else [],
         "documents": rec["documents"] if rec else [], "message": message.strip(), "override_reason": override_reason.strip(),
         "disclaimer": DISCLAIMER,
     }
+
+
+def _debt_metrics(rec: dict | None, chosen: dict | None) -> dict | None:
+    """Nghĩa vụ nợ theo phương án được chọn, để người duyệt và doanh nghiệp cùng thấy. Không có ngưỡng."""
+    m = (rec or {}).get("debt_metrics")
+    if not m or chosen is None:
+        return None
+    total = None if m["existing_debt"] is None else m["existing_debt"] + chosen["principal"]
+    ratios = (None, None) if total is None else debt_ratios(total, m.get("revenue_12m"), m.get("ebitda_12m"))
+    return {"existing_debt": m["existing_debt"], "new_principal": chosen["principal"], "total_debt": total,
+            "debt_to_revenue": ratios[0], "debt_to_ebitda": ratios[1], "note": m["note"]}
 
 
 def create(db: Session, user: User, assessment_id: int, option_index: int | None, message: str, override_reason: str) -> Advice:
@@ -103,9 +121,11 @@ def submit(db: Session, user: User, a: Advice, revision: int) -> Advice:
     return a
 
 
-def review(db: Session, user: User, a: Advice, revision: int, decision: str, reason: str) -> Advice:
-    if a.author_id == user.id:
-        raise AppError(403, "SELF_REVIEW", "Người soạn không được tự duyệt")
+def review(db: Session, user: User, a: Advice, revision: int, decision: str, reason: str, allow_self: bool = False) -> Advice:
+    """RM kiêm người duyệt. Tự duyệt bản của chính mình chỉ khi cấu hình cho phép, và vẫn ghi đúng danh tính."""
+    own = a.author_id == user.id
+    if own and not allow_self:
+        raise AppError(403, "SELF_REVIEW", "Người soạn không được tự duyệt. Nhờ một RM khác cùng phụ trách hồ sơ duyệt")
     if decision != "approve" and len(reason.strip()) < 10:
         raise AppError(422, "REASON_REQUIRED", "Cần ghi lý do (từ 10 ký tự) khi từ chối hoặc yêu cầu sửa")
     if decision == "approve":
@@ -114,16 +134,16 @@ def review(db: Session, user: User, a: Advice, revision: int, decision: str, rea
     _move(db, a, revision, ("PENDING_REVIEW",), DECISIONS[decision])
     db.add(Review(advice_id=a.id, reviewer_id=user.id, decision=decision, reason=reason.strip()))
     db.flush()
-    audit(db, user.id, "ADVICE_REVIEWED", "advice", a.id, {"decision": decision})
+    audit(db, user.id, "ADVICE_REVIEWED", "advice", a.id, {"decision": decision, "self_review": own})
     return a
 
 
-def publish(db: Session, user: User, a: Advice, revision: int) -> Advice:
+def publish(db: Session, user: User, a: Advice, revision: int, allow_self: bool = False) -> Advice:
     _author(a, user)
     require_consent(db, a.sme_id)
     require_fresh(db, db.get(Assessment, a.assessment_id))
     r = db.scalar(select(Review).where(Review.advice_id == a.id))
-    if a.state == "APPROVED" and (r is None or r.decision != "approve" or r.reviewer_id == a.author_id):
+    if a.state == "APPROVED" and (r is None or r.decision != "approve" or (r.reviewer_id == a.author_id and not allow_self)):
         raise AppError(409, "NOT_APPROVED", "Bản tư vấn chưa được người khác duyệt")
     if a.state == "APPROVED":
         db.execute(update(Advice).where(Advice.sme_id == a.sme_id, Advice.purpose == a.purpose, Advice.state == "PUBLISHED")
@@ -142,6 +162,13 @@ def withdraw(db: Session, user: User, a: Advice, revision: int, reason: str) -> 
     return a
 
 
+def _for_customer(content: dict) -> dict:
+    """Bản doanh nghiệp đọc: bỏ lý do nội bộ, đổi ghi chú công việc của RM thành lời giải thích cho khách."""
+    out = {k: v for k, v in content.items() if k not in ("override_reason", "sensitivity")}
+    out["conditions"] = [CUSTOMER_TEXT.get(x, x) for x in content.get("conditions", [])]
+    return out
+
+
 def published_for_sme(db: Session, user: User, sme_id: str) -> dict:
     sme = sme_for(db, user, sme_id)
     state = consent_state(latest_consent(db, sme_id))
@@ -150,6 +177,6 @@ def published_for_sme(db: Session, user: User, sme_id: str) -> dict:
     rows = db.scalars(select(Advice).where(Advice.sme_id == sme_id, Advice.state.in_(("PUBLISHED", "SUPERSEDED")), Advice.published_at.is_not(None))
                       .order_by(Advice.version.desc())).all()
     pack = [{"id": a.id, "version": a.version, "state": a.state, "published_at": a.published_at.isoformat(),
-             "content": {k: v for k, v in a.content.items() if k != "override_reason"}} for a in rows]
+             "content": _for_customer(a.content)} for a in rows]
     current = next((x for x in pack if x["state"] == "PUBLISHED"), None)
     return {"sme_id": sme.id, "name": sme.name, "consent": state, "advice": current, "history": [x for x in pack if x is not current]}

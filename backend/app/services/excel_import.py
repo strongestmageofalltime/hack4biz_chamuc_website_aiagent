@@ -296,6 +296,17 @@ def parse(content: bytes, max_rows: int) -> tuple[dict | None, dict]:
             days = _repeat(r, end)
             items += [{"ref": r["ref"] if len(days) == 1 else f"{r['ref']}#{i}", "on": d.isoformat(), "direction": r["direction"],
                        "amount": r["amount"], "kind": r.get("kind") or "", "counterparty": r.get("counterparty") or ""} for i, d in enumerate(days, 1)]
+        # Không chặn nhập, nhưng báo để RM biết vì sao dòng đó không dùng làm nguồn thu hay để xin lùi hạn
+        for r in data["PhaiThu"]:
+            if r["expected"] < as_of:
+                warnings.append({"sheet": "PhaiThu", "row": r["_row"], "column": "D",
+                                 "message": "Ngày dự kiến thu đã qua so với ngày chốt số liệu: không được tính là nguồn thu. Cập nhật ngày dự kiến"})
+            elif r["due"] < as_of:
+                warnings.append({"sheet": "PhaiThu", "row": r["_row"], "column": "C", "message": "Khoản phải thu đã quá hạn thanh toán: cần xác minh khả năng thu"})
+        for r in data["PhaiTra"]:
+            if r["due"] < as_of:
+                warnings.append({"sheet": "PhaiTra", "row": r["_row"], "column": "C",
+                                 "message": "Khoản phải trả đã quá hạn: không xét xin lùi hạn trả, kiểm tra phí phạt chậm trả"})
     if errors:
         return None, report(total)
 

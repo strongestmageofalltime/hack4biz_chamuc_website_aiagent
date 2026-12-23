@@ -1,0 +1,36 @@
+# Cổng chất lượng: chạy đúng các lệnh kiểm như trên máy phát triển (docs/06-testing/TESTING.md).
+# Chỉ kiểm, không triển khai, không cần khóa bí mật.
+name: kiem-thu
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-thu:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Cài thư viện
+        run: python -m pip install -r requirements-dev.txt
+      - name: Dataset nguyên vẹn (trước)
+        run: python -B scripts/verify_dataset.py
+      - name: Kiểm thử tự động
+        run: python -B scripts/run_tests.py
+      - name: Đối chiếu bộ luyện tập
+        run: python -B scripts/check_practice.py
+      - name: Kiểm toán 1.350 hồ sơ
+        run: python -B scripts/audit_dataset.py
+      - name: Chất lượng dữ liệu
+        run: python -B scripts/profile_dataset.py
+      - name: Dataset nguyên vẹn (sau)
+        run: python -B scripts/verify_dataset.py

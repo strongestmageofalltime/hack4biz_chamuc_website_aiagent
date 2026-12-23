@@ -1,0 +1,36 @@
+/* Nhận diện CapitalFlow AI: avatar chữ cái. Logo vẽ trong js/brand.js, kích thước logo do .brand svg trong styles.css quyết định. */
+/* Bảng 8 màu trầm, chữ trắng trên mỗi màu đạt tương phản từ 6,3:1 trở lên (WCAG AA cần 4,5:1). */
+:root {
+  --avatar-1: #006B31; /* xanh thương hiệu đậm, 6,7:1 */
+  --avatar-2: #1F5F8B; /* xanh thép, 6,8:1 */
+  --avatar-3: #2E4A7D; /* xanh than, 8,8:1 */
+  --avatar-4: #5B4B8A; /* tím trầm, 7,5:1 */
+  --avatar-5: #7A4E2D; /* nâu gỗ, 7,1:1 */
+  --avatar-6: #8A5300; /* hổ phách đậm, 6,3:1 */
+  --avatar-7: #0E6B6B; /* xanh mòng két, 6,3:1 */
+  --avatar-8: #4A5468; /* xám đá, 7,6:1 */
+}
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--avatar-1); color: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: .2px;
+  user-select: none; overflow: hidden; white-space: nowrap;
+}
+.avatar--sm { width: 24px; height: 24px; font-size: 10px; letter-spacing: 0; }
+.avatar--md { width: 32px; height: 32px; font-size: 13px; }
+.avatar--lg { width: 40px; height: 40px; font-size: 15px; }
+.avatar--xl { width: 56px; height: 56px; font-size: 21px; }
+
+.avatar--tone-1 { background: var(--avatar-1); }
+.avatar--tone-2 { background: var(--avatar-2); }
+.avatar--tone-3 { background: var(--avatar-3); }
+.avatar--tone-4 { background: var(--avatar-4); }
+.avatar--tone-5 { background: var(--avatar-5); }
+.avatar--tone-6 { background: var(--avatar-6); }
+.avatar--tone-7 { background: var(--avatar-7); }
+.avatar--tone-8 { background: var(--avatar-8); }
+
+/* Trên nền tối (thanh bên, chân trang) thêm viền sáng mảnh để avatar không chìm. */
+.sidebar .avatar, footer .avatar { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .22); }

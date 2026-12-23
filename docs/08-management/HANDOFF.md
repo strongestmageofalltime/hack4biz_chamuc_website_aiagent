@@ -18,4 +18,5 @@
 
 1. Điền khóa AI vào `.env`, hỏi thử cả ba câu mẫu trên SME1091 và SME0007, xem câu trả lời có qua bước kiểm chứng không.
 2. Có nhật ký giải đáp thì so lại các mục trong `OPEN_QUESTIONS.md`.
-3. Nếu triển khai: kiểm thử PostgreSQL, bật HTTPS và `COOKIE_SECURE=true`.
+3. Nếu triển khai: làm theo `docs/09-operations/RUNBOOK.md` (danh sách kiểm, sao lưu, xử lý sự cố). Đặt `PUBLIC_BASE_URL` https thì cookie tự có `Secure` và có HSTS.
+4. Các quyết định chờ VietHung và quản lý rủi ro: `OPEN_QUESTIONS.md` mục 0, 4, 5, 8.

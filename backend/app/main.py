@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from .api.routes import router
-from .config import ROOT
+from .config import ROOT, get_settings
 from .db import session_factory
 from .services.core import AppError, trace_id
 
@@ -42,7 +42,11 @@ async def context(request: Request, call_next):
         response.headers["X-Trace-Id"] = trace_id.get()
     finally:
         trace_id.reset(token)
-    response.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"})
+    response.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+                             "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin"})
+    if get_settings().secure_cookies:
+        # Chỉ gửi HSTS khi đã chạy sau HTTPS; gửi trên http sẽ khóa trình duyệt vào https chưa có
+        response.headers["Strict-Transport-Security"] = "max-age=31536000" + ("; includeSubDomains" if get_settings().hsts_subdomains else "")
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     else:

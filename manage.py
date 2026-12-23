@@ -6,6 +6,8 @@
     python manage.py run [--port 8000]          chạy ứng dụng
     python manage.py start                      chạy ngầm và mở trình duyệt (MO_WEB.bat gọi lệnh này)
     python manage.py stop                       tắt web chạy ngầm (TAT_WEB.bat gọi lệnh này)
+    python manage.py backup [--out file.db]     sao lưu nóng cơ sở dữ liệu SQLite, kiểm toàn vẹn bản sao
+    python manage.py restore file.db            khôi phục từ bản sao (web phải tắt; bản hiện tại được sao lưu trước)
 """
 import argparse
 import faulthandler
@@ -36,6 +38,89 @@ def migrate() -> None:
     cfg = Config()
     cfg.set_main_option("script_location", str(ROOT / "backend" / "alembic"))
     command.upgrade(cfg, "head")
+
+
+def _sqlite_path() -> Path:
+    from app.config import get_settings
+    from sqlalchemy.engine import make_url
+    url = make_url(get_settings().db_url)
+    if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
+        raise SystemExit("Lệnh này chỉ dành cho SQLite có file. Với PostgreSQL dùng pg_dump / pg_restore (xem docs/09-operations/RUNBOOK.md)")
+    return Path(url.database)
+
+
+def _check_copy(path: Path) -> str:
+    import hashlib
+    import sqlite3
+    con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    try:
+        ok = con.execute("PRAGMA integrity_check").fetchone()[0]
+        head = con.execute("SELECT version_num FROM alembic_version").fetchone()
+    except sqlite3.DatabaseError as exc:
+        raise SystemExit(f"{path.name} không phải cơ sở dữ liệu CapitalFlow hợp lệ ({exc})") from None
+    finally:
+        con.close()
+    if ok != "ok":
+        raise SystemExit(f"Bản sao hỏng: {ok}")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return f"toàn vẹn ok, phiên bản cấu trúc {head[0] if head else '?'}, sha256 {digest[:16]}…"
+
+
+def backup(out: str | None) -> Path:
+    """Sao lưu bằng API backup của SQLite: chạy được khi web đang mở, không khóa người dùng."""
+    import sqlite3
+    src = _sqlite_path()
+    if not src.exists():
+        raise SystemExit(f"Không thấy cơ sở dữ liệu {src}")
+    dest = Path(out) if out else ROOT / "var" / "backups" / f"capitalflow-{time.strftime('%Y%m%d-%H%M%S')}.db"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        raise SystemExit(f"{dest} đã có, chọn tên khác")
+    tmp = dest.with_name(dest.name + ".tmp")
+    tmp.unlink(missing_ok=True)
+    a, b = sqlite3.connect(src), sqlite3.connect(tmp)
+    try:
+        a.backup(b)
+        # Bản sao là một file duy nhất, không kèm -wal/-shm, để chép đi nơi khác được ngay
+        b.execute("PRAGMA journal_mode=DELETE")
+    except BaseException:
+        b.close()
+        tmp.unlink(missing_ok=True)
+        raise
+    finally:
+        b.close()
+        a.close()
+    _check_copy(tmp)
+    os.replace(tmp, dest)  # Chỉ có file đích khi bản sao đã đầy đủ và kiểm xong
+    print(f"Đã sao lưu {src.name} → {dest} ({dest.stat().st_size // 1024} KB, {_check_copy(dest)})")
+    return dest
+
+
+def restore(file: str) -> int:
+    """Ghi bản sao vào CSDL bằng API backup của SQLite, trong khóa ghi độc quyền: tiến trình nào đang dùng CSDL thì dừng lại, không ghi đè file."""
+    import sqlite3
+    src, dest = Path(file), _sqlite_path()
+    if not src.exists():
+        raise SystemExit(f"Không thấy {src}")
+    if any(is_ours(p) for p in PORTS):
+        raise SystemExit("Web đang chạy. Tắt web (TAT_WEB.bat hoặc manage.py stop) rồi khôi phục")
+    print("Bản sao:", _check_copy(src))
+    if dest.exists():
+        backup(str(dest.with_name(dest.stem + f"-truoc-khoi-phuc-{time.strftime('%Y%m%d-%H%M%S')}.db")))
+    a, b = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True), sqlite3.connect(dest, timeout=2, isolation_level=None)
+    try:
+        try:
+            b.execute("BEGIN EXCLUSIVE")
+            b.execute("ROLLBACK")
+        except sqlite3.OperationalError:
+            raise SystemExit("Cơ sở dữ liệu đang được một tiến trình khác dùng (web chạy ở cổng khác?). Tắt hết rồi khôi phục") from None
+        a.backup(b)
+    finally:
+        b.close()
+        a.close()
+    migrate()
+    print(f"Đã khôi phục {dest} từ {src}. Chạy lại web để dùng.")
+    return 0
 
 
 def create_admin(db) -> int:
@@ -213,7 +298,15 @@ def main() -> int:
     begin.add_argument("--port", type=int, default=8000)
     sub.add_parser("serve").add_argument("--port", type=int, required=True)
     sub.add_parser("stop").add_argument("--port", type=int, default=8000)
+    sub.add_parser("backup").add_argument("--out")
+    sub.add_parser("restore").add_argument("file")
     args = ap.parse_args()
+
+    if args.cmd == "backup":
+        backup(args.out)
+        return 0
+    if args.cmd == "restore":
+        return restore(args.file)
 
     if args.cmd == "migrate":
         migrate()

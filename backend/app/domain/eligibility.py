@@ -42,6 +42,7 @@ class Reason:
     status: str
     text: str
     fields: tuple[str, ...] = ()
+    note: str = ""  # giải thích thêm cho RM; `text` giữ đúng nhãn của tập luyện tập
 
 
 @dataclass(frozen=True)
@@ -92,8 +93,8 @@ def source_value(case: Mapping, product: Mapping) -> int | None:
 def evaluate(case: Mapping, product: Mapping, home_bank: str = HOME_BANK_DEFAULT) -> Eligibility:
     out: list[Reason] = []
 
-    def fail(n: int, text: str, *f: str) -> None:
-        out.append(Reason(n, FAIL, text, f))
+    def fail(n: int, text: str, *f: str, note: str = "") -> None:
+        out.append(Reason(n, FAIL, text, f, note))
 
     def verify(n: int, text: str, *f: str) -> None:
         out.append(Reason(n, VERIFY, text, f))
@@ -112,6 +113,15 @@ def evaluate(case: Mapping, product: Mapping, home_bank: str = HOME_BANK_DEFAULT
         fail(1, "Sản phẩm chỉ dành cho doanh nghiệp", "loai_hinh")
     elif target == "ho_kinh_doanh" and form != HOUSEHOLD:
         fail(1, "Sản phẩm chỉ dành cho hộ kinh doanh", "loai_hinh")
+    # 9b. Doanh thu sàn đang chờ về: đây là quy tắc chọn kênh cho nhu cầu này, nên xét ngay sau phạm vi và đối tượng
+    # (thứ tự theo tập luyện tập: lý do này đứng trước CIC, thời gian hoạt động, doanh thu)
+    src, pending = product.get("nguon_tai_san"), _num(case.get("doanh_thu_san_cho_ve_vnd"))
+    if src == "tin_chap":
+        if pending is None:
+            verify(9, "Chưa rõ có doanh thu sàn đang chờ về không", "doanh_thu_san_cho_ve_vnd")
+        elif pending > 0:
+            fail(9, "Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung",
+                 "doanh_thu_san_cho_ve_vnd")
     # 2. Nợ quá hạn và CIC
     overdue, cic, cic_max = _num(case.get("no_qua_han")), _num(case.get("nhom_no_cic")), _num(product.get("cic_toi_da"))
     if overdue not in (0, 1):
@@ -176,7 +186,6 @@ def evaluate(case: Mapping, product: Mapping, home_bank: str = HOME_BANK_DEFAULT
                      "hang_ton": "Không có hàng tồn hoặc tài sản mà sản phẩm nhận",
                      "dat_nong_nghiep": "Thiếu tài sản nông nghiệp"}[req], "loai_tsbd")
     # 9. Nguồn tài trợ
-    src, pending = product.get("nguon_tai_san"), _num(case.get("doanh_thu_san_cho_ve_vnd"))
     if src in SOURCE_FIELD or src in ASSET_SOURCES:
         fld = SOURCE_FIELD.get(src, "gia_tri_tsbd_vnd")
         if _num(case.get(fld)) is None or (src in ASSET_SOURCES and held not in KNOWN_COLLATERAL):
@@ -185,19 +194,14 @@ def evaluate(case: Mapping, product: Mapping, home_bank: str = HOME_BANK_DEFAULT
             fail(9, "Không có nguồn tài trợ phù hợp với sản phẩm", fld)
     elif src not in UNSECURED_SOURCES:
         verify(9, "Nguồn tài trợ của sản phẩm không rõ", "nguon_tai_san")
-    if src == "tin_chap":
-        if pending is None:
-            verify(9, "Chưa rõ có doanh thu sàn đang chờ về không", "doanh_thu_san_cho_ve_vnd")
-        elif pending > 0:
-            fail(9, "Doanh thu sàn đang bị giữ nên dùng kênh ứng doanh thu sàn, không dùng tín chấp chung",
-                 "doanh_thu_san_cho_ve_vnd")
     # 10. Vay tuần hoàn
     if pid == "P-VPB-REV" and held not in HARD | INVENTORY:
         if held not in KNOWN_COLLATERAL or cic is None or rev is None:
             verify(10, "Chưa đủ dữ liệu để xét vay tuần hoàn", "loai_tsbd", "nhom_no_cic", "doanh_thu_12_thang_vnd")
         elif not (cic == 1 and rev >= REV_UNSECURED_REVENUE):
-            fail(10, "Chưa đủ điều kiện tín chấp hoặc chưa có tài sản cho vay tuần hoàn",
-                 "loai_tsbd", "nhom_no_cic", "doanh_thu_12_thang_vnd")
+            # Tập luyện tập ghi lý do này bằng nhãn chung về nguồn tài trợ; giải thích cụ thể nằm ở `note`
+            fail(10, "Không có nguồn tài trợ phù hợp với sản phẩm", "loai_tsbd", "nhom_no_cic", "doanh_thu_12_thang_vnd",
+                 note="Vay tuần hoàn cần tài sản bảo đảm cứng hoặc hàng tồn, hoặc CIC nhóm 1 và doanh thu 12 tháng từ 20 tỷ đồng")
 
     status = FAIL if any(r.status == FAIL for r in out) else VERIFY if out else PASS
     return Eligibility(status, tuple(out))

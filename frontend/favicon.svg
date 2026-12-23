@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <!-- CapitalFlow AI: cùng hình với logo() trong js/brand.js -->
+  <rect width="40" height="40" rx="10" fill="#006B31"/>
+  <path d="M0 10A10 10 0 0 1 10 0H30A10 10 0 0 1 40 10V15L0 30Z" fill="#00843D"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26.31 10.99A11 11 0 1 0 26.31 29.01" stroke="#FFFFFF" stroke-width="3.4"/>
+    <path d="M14 24L18.5 19.5L22 23L30.5 14.5" stroke="#F2B84B" stroke-width="3"/>
+    <path d="M26 14.5H30.5V19" stroke="#F2B84B" stroke-width="3"/>
+  </g>
+</svg>

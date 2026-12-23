@@ -19,10 +19,10 @@ exit /b 0
 :setup
 echo   Lần đầu chạy trên máy này: đang cài đặt, cần mạng và mất vài phút.
 set "PY="
-py -3.14 -c "" >nul 2>nul
-if not errorlevel 1 set "PY=py -3.14"
+rem Đã kiểm thử trên Python 3.12; nhận 3.12 trở lên, ưu tiên bản mới nhất có trên máy
+for %%V in (3.14 3.13 3.12) do if not defined PY (py -%%V -c "" >nul 2>nul && set "PY=py -%%V")
 if defined PY goto havepy
-python -c "import sys; sys.exit(sys.version_info < (3, 14))" >nul 2>nul
+python -c "import sys; sys.exit(sys.version_info < (3, 12))" >nul 2>nul
 if not errorlevel 1 set "PY=python"
 if not defined PY goto nopython
 :havepy
@@ -36,8 +36,8 @@ goto start
 
 :nopython
 echo.
-echo   Máy chưa có Python 3.14. Làm như sau:
-echo   1. Tải Python 3.14 tại https://www.python.org/downloads/windows/
+echo   Máy chưa có Python 3.12 trở lên. Làm như sau:
+echo   1. Tải Python 3.12 hoặc mới hơn tại https://www.python.org/downloads/windows/
 echo   2. Khi cài, đánh dấu ô "Add python.exe to PATH".
 echo   3. Bấm đúp lại file MO_WEB.bat.
 goto failed

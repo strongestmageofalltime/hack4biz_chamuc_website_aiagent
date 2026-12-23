@@ -9,12 +9,12 @@ from typing import Any, Callable
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..models import PURPOSE, Assignment, AuditLog, Consent, IdempotencyKey, LoginSession, Sme, User, now
+from ..models import PURPOSE, Assignment, AuditLog, Consent, IdempotencyKey, LoginSession, Registration, Sme, User, now
 
 trace_id: ContextVar[str] = ContextVar("trace_id", default="-")
 _hasher = PasswordHasher()
@@ -56,14 +56,27 @@ def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def _pending_registration(db: Session, name: str, password: str) -> None:
+    """Tên đăng nhập chưa thành tài khoản: báo đúng tình trạng đăng ký, chỉ khi mật khẩu khớp để không lộ thông tin."""
+    reg = db.scalar(select(Registration).where(or_(Registration.username == name, Registration.email == name), Registration.status != "APPROVED").order_by(Registration.id.desc()).limit(1))
+    if reg is None or not verify_password(reg.password_hash, password):
+        return
+    if reg.status == "PENDING":
+        raise AppError(403, "REGISTRATION_PENDING", "Đăng ký của doanh nghiệp đang chờ ngân hàng duyệt. Bạn sẽ nhận email khi có kết quả")
+    raise AppError(403, "REGISTRATION_REJECTED", "Đăng ký chưa được duyệt" + (f": {reg.reason}" if reg.reason else ""))
+
+
 def login(db: Session, username: str, password: str) -> tuple[User, str, str]:
     cfg = get_settings()
     denied = AppError(401, "LOGIN_FAILED", "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đang tạm khóa")
-    user = db.scalar(select(User).where(User.username == username.strip().lower()))
+    name = username.strip().lower()
+    # Đăng nhập bằng tên đăng nhập hoặc email đã đăng ký.
+    user = db.scalar(select(User).where(or_(User.username == name, User.email == name)))
     if user is None:
         verify_password(_DUMMY, password)
         audit(db, None, "LOGIN_FAILED", "user", "-")
         db.commit()
+        _pending_registration(db, name, password)
         raise denied
     locked = user.locked_until is not None and user.locked_until > now()
     good = verify_password(user.password_hash, password)
@@ -79,11 +92,20 @@ def login(db: Session, username: str, password: str) -> tuple[User, str, str]:
         db.commit()
         raise denied
     user.failed_logins, user.locked_until = 0, None
+    return start_session(db, user, "LOGIN")
+
+
+def start_session(db: Session, user: User, action: str, detail: dict | None = None) -> tuple[User, str, str]:
+    """Mở phiên đăng nhập mới. Dùng chung cho đăng nhập mật khẩu và đăng nhập Google."""
     token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(24)
-    db.add(LoginSession(token_hash=_digest(token), user_id=user.id, csrf=csrf, expires_at=now() + timedelta(hours=cfg.session_hours)))
-    audit(db, user.id, "LOGIN", "user", user.id)
+    db.add(LoginSession(token_hash=_digest(token), user_id=user.id, csrf=csrf, expires_at=now() + timedelta(hours=get_settings().session_hours)))
+    audit(db, user.id, action, "user", user.id, detail)
     db.commit()
     return user, token, csrf
+
+
+def digest(token: str) -> str:
+    return _digest(token)
 
 
 def session_user(db: Session, token: str | None) -> tuple[User, LoginSession]:
@@ -103,14 +125,17 @@ def revoke_sessions(db: Session, user_id: int, keep: str | None = None) -> None:
     db.execute(q.values(revoked=True))
 
 
-def create_user(db: Session, actor: int | None, username: str, full_name: str, role: str, password: str) -> User:
+def create_user(db: Session, actor: int | None, username: str, full_name: str, role: str, password: str, email: str | None = None) -> User:
     username, full_name = username.strip().lower(), full_name.strip()
+    email = email.strip().lower() if email else None
     if len(username) < 3 or not full_name:
         raise AppError(422, "BAD_USER", "Tên đăng nhập cần từ 3 ký tự và họ tên không được để trống")
     if db.scalar(select(User.id).where(User.username == username)):
         raise AppError(409, "USERNAME_TAKEN", "Tên đăng nhập đã tồn tại")
+    if email and db.scalar(select(User.id).where(User.email == email)):
+        raise AppError(409, "EMAIL_TAKEN", "Email đã dùng cho một tài khoản khác")
     check_password_rule(password, username)
-    user = User(username=username, full_name=full_name.strip(), role=role, password_hash=hash_password(password))
+    user = User(username=username, full_name=full_name.strip(), role=role, password_hash=hash_password(password), email=email)
     db.add(user)
     db.flush()
     audit(db, actor, "USER_CREATED", "user", user.id, {"role": role})

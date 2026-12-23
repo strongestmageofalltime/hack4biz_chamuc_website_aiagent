@@ -153,6 +153,27 @@ def test_expired_consent_keeps_old_advice_but_withdrawn_hides_it(world):
 
 
 # --- Vòng đời tư vấn ---
+def test_advice_carries_debt_and_risks_of_chosen_option(world):
+    rm = world("rm1")
+    give_consent(rm, "SME1091")
+    a = assess(rm, "SME1091")
+    r = a["result"]
+    top = r["recommendation"]["index"]
+    first = ok(rm.post(f"{API}/assessments/{a['id']}/advice", json={"option_index": top, "message": TEXT}), 201)
+    c = first["content"]
+    assert c["debt_metrics"]["total_debt"] == c["debt_metrics"]["existing_debt"] + r["options"][top]["principal"]
+    assert c["risks"] == r["recommendation"]["risks"]
+    # Độ nhạy của kết luận đi theo bản tư vấn để người duyệt thấy
+    assert c["sensitivity"] == r["sensitivity"] and r["sensitivity"]["steps"][0] == 1
+    other = next((i for i, o in enumerate(r["options"]) if i != top and not o["problems"]), None)
+    if other is not None:  # người duyệt thấy rủi ro của đúng phương án RM chọn, không phải danh sách rỗng
+        ok(step(rm, first, "withdraw", reason="Soạn lại theo phương án khác"))
+        c = ok(rm.post(f"{API}/assessments/{a['id']}/advice", json={"option_index": other, "message": TEXT,
+                                                                   "override_reason": "Khách hàng muốn dùng hạn mức sẵn có"}), 201)["content"]
+        assert c["risks"] == r["options"][other]["risks"] and c["risks"]
+        assert c["debt_metrics"]["new_principal"] == r["options"][other]["principal"]
+
+
 def test_full_flow_and_supersede(world):
     rm, rv, sme = world("rm1"), world("duyet1"), world("sme1")
     give_consent(rm, "SME1091")
@@ -161,7 +182,11 @@ def test_full_flow_and_supersede(world):
     second = publish_one(rm, rv)
     seen = ok(sme.get(f"{API}/my/advice"))
     assert seen["advice"]["id"] == second["id"] and [h["id"] for h in seen["history"]] == [first["id"]]
+    assert "sensitivity" not in seen["advice"]["content"]
     assert "override_reason" not in seen["advice"]["content"] and "không phải quyết định cấp tín dụng" in seen["advice"]["content"]["disclaimer"]
+    # Doanh nghiệp không đọc ghi chú công việc nội bộ của RM
+    assert not any("minh họa" in x or x.startswith("Xin báo giá") for x in seen["advice"]["content"]["conditions"])
+    assert any("báo giá chính thức" in x for x in seen["advice"]["content"]["conditions"])
     with world.factory() as db:
         assert db.scalar(select(func.count()).select_from(Advice).where(Advice.state == "PUBLISHED")) == 1
         logs = db.scalars(select(AuditLog)).all()
@@ -198,6 +223,60 @@ def test_author_cannot_review_even_with_reviewer_role(world):
         db.commit()
     r = step(rm, a, "review", decision="approve")
     assert r.status_code == 403 and r.json()["error"]["code"] == "SELF_REVIEW"
+
+
+def _assign(world, user, sme="SME1091", remove=False):
+    ok(world("admin").post(f"{API}/admin/assignments", json={"user_id": world.users[user], "sme_ids": [sme], "remove": remove}))
+
+
+def test_another_rm_reviews_and_author_publishes(world):
+    _assign(world, "rm2")
+    rm, other = world("rm1"), world("rm2")
+    give_consent(rm, "SME1091")
+    a = ok(step(rm, ok(draft(rm), 201), "submit"))
+    assert ok(other.get(f"{API}/advices?state=PENDING_REVIEW"))[0]["id"] == a["id"]
+    a = ok(step(other, a, "review", decision="approve"))
+    assert a["state"] == "APPROVED" and a["review"]["self_review"] is False
+    assert step(other, a, "publish").json()["error"]["code"] == "NOT_AUTHOR"
+    assert ok(step(rm, a, "publish"))["state"] == "PUBLISHED"
+
+
+def test_rm_outside_case_cannot_review(world):
+    rm = world("rm1")
+    give_consent(rm, "SME1091")
+    a = ok(step(rm, ok(draft(rm), 201), "submit"))
+    assert step(world("rm2"), a, "review", decision="approve").status_code == 404
+
+
+def test_self_review_only_when_configured(world, monkeypatch):
+    from app.config import Settings
+    monkeypatch.setattr("app.api.routes.get_settings", lambda: Settings(_env_file=None, ai_api_key="", allow_self_review=True))
+    rm = world("rm1")
+    assert ok(rm.get(f"{API}/auth/me"))["allow_self_review"] is True
+    give_consent(rm, "SME1091")
+    a = ok(step(rm, ok(draft(rm), 201), "submit"))
+    a = ok(step(rm, a, "review", decision="approve"))
+    assert a["review"]["self_review"] is True
+    assert ok(step(rm, a, "publish"))["state"] == "PUBLISHED"
+    with world.factory() as db:
+        log = db.scalar(select(AuditLog).where(AuditLog.action == "ADVICE_REVIEWED"))
+        assert log.detail["self_review"] is True and log.user_id == world.users["rm1"]
+
+
+def test_admin_no_longer_creates_reviewer_accounts(world):
+    r = world("admin").post(f"{API}/admin/users", json={"username": "duyet9", "full_name": "Người duyệt", "role": "REVIEWER"})
+    assert r.status_code == 422
+
+
+def test_replayed_key_rechecks_assignment(world):
+    _assign(world, "rm2")
+    rm, other = world("rm1"), world("rm2")
+    give_consent(rm, "SME1091")
+    a = ok(step(rm, ok(draft(rm), 201), "submit"))
+    body, key = {"revision": a["revision"], "decision": "approve"}, {"Idempotency-Key": "lap-lai-01"}
+    ok(other.post(f"{API}/advices/{a['id']}/review", json=body, headers=key))
+    _assign(world, "rm2", remove=True)
+    assert other.post(f"{API}/advices/{a['id']}/review", json=body, headers=key).status_code == 404
 
 
 def test_stale_revision_conflict(world):
@@ -325,6 +404,32 @@ def test_excel_errors_have_position(change, sheet, row, column):
     assert [(e["sheet"], e["row"], e["column"]) for e in report["errors"]] == [(sheet, row, column)]
 
 
+def test_excel_warns_on_past_dated_receivables_and_payables():
+    def stale(wb):
+        wb["PhaiThu"].append(["HD-QH", "Khách D", date(2026, 10, 1), date(2026, 11, 1), 100_000_000, 1])
+        wb["PhaiThu"].append(["HD-TR", "Khách E", date(2026, 11, 1), date(2027, 1, 10), 100_000_000, 1])
+        wb["PhaiTra"].append(["P-QH", "NCC", date(2026, 11, 1), 200_000_000])
+    payload, report = excel_import.parse(workbook(stale), 5000)
+    assert payload is not None and report["errors"] == []
+    got = {(w["sheet"], w["column"], w["message"].split(":")[0]) for w in report["warnings"]}
+    assert ("PhaiThu", "D", "Ngày dự kiến thu đã qua so với ngày chốt số liệu") in got
+    assert ("PhaiThu", "C", "Khoản phải thu đã quá hạn thanh toán") in got
+    assert ("PhaiTra", "C", "Khoản phải trả đã quá hạn") in got
+
+
+def test_blank_existing_debt_is_undeclared_not_zero():
+    from app.domain.recommend import assess as run
+    payload, _ = excel_import.parse(workbook(), 5000)
+    payload["profile"] |= {"loai_hinh": "TNHH", "pham_vi_tu_van": "thi_truong"}
+    from app.services.dataset_reader import DatasetReader, find_dataset
+    from pathlib import Path
+    r = run(payload, DatasetReader(find_dataset(Path(__file__).resolve().parents[2])).products())
+    m = r["recommendation"]["debt_metrics"]
+    assert m["existing_debt"] is None and m["total_debt"] is None and m["debt_to_revenue"] is None and "tra cứu CIC" in m["note"]
+    assert any(x.startswith("Chưa khai báo dư nợ hiện hữu") for x in r["recommendation"]["risks"])
+    assert not any("chưa gồm trả gốc" in x for x in r["recommendation"]["risks"])
+
+
 def test_excel_row_limit_and_broken_file():
     def many(wb):
         for i in range(30):
@@ -378,3 +483,63 @@ def test_audit_log_empty_and_paged(world):
         seen += [r["id"] for r in part]
         before = seen[-1]
     assert len(seen) == len(set(seen)) == 5000 and seen == sorted(seen, reverse=True)
+
+
+
+def test_audit_log_filters(world):
+    admin = world("admin")
+    world("rm1").get("/api/v1/auth/me")
+    with world.factory() as db:
+        db.add_all([AuditLog(user_id=world.users["rm1"], action="LOC_THU", object_type="sme", object_id="SME1091", detail={}, trace_id="t"),
+                    AuditLog(user_id=world.users["rm2"], action="LOC_THU", object_type="user", object_id="1", detail={}, trace_id="t")])
+        db.commit()
+    rows = admin.get("/api/v1/admin/audit", params={"action": "LOC_THU"}).json()
+    assert len(rows) == 2
+    assert [r["object"] for r in admin.get("/api/v1/admin/audit", params={"action": "LOC_THU", "object_type": "sme"}).json()] == ["sme:SME1091"]
+    assert {r["user"] for r in admin.get("/api/v1/admin/audit", params={"action": "LOC_THU", "user": "RM2"}).json()} == {"rm2"}
+    assert admin.get("/api/v1/admin/audit", params={"user": "%"}).json() == []  # ký tự đại diện không lọt vào câu truy vấn
+    assert len(admin.get("/api/v1/admin/audit", params={"limit": 1}).json()) == 1
+    assert world("rm1").get("/api/v1/admin/audit").status_code == 403
+
+
+def test_https_deployment_forces_secure_cookie_and_hsts(factory, template_db, monkeypatch):
+    """Rà soát bảo mật 23/12/2026: chạy sau HTTPS mà quên COOKIE_SECURE thì cookie phiên vẫn phải có cờ Secure, kèm HSTS."""
+    from conftest import PASSWORD, Client
+    from app.config import Settings
+    from app.main import app
+    assert Settings(_env_file=None, public_base_url="https://capitalflow.example.vn").secure_cookies is True
+    assert Settings(_env_file=None, public_base_url="http://127.0.0.1:8000").secure_cookies is False
+    cfg = Settings(_env_file=None, ai_api_key="", public_base_url="https://capitalflow.example.vn")
+    monkeypatch.setattr("app.api.routes.get_settings", lambda: cfg)
+    monkeypatch.setattr("app.main.get_settings", lambda: cfg)
+    c = Client(app, base_url="https://testserver")
+    r = c.post(f"{API}/auth/login", json={"username": "rm1", "password": PASSWORD})
+    assert r.status_code == 200
+    cookie = r.headers["set-cookie"].lower()
+    assert "secure" in cookie and "httponly" in cookie and "samesite=strict" in cookie
+    assert r.headers["strict-transport-security"] == "max-age=31536000"  # Mặc định không áp cho tên miền con
+    sub = Settings(_env_file=None, public_base_url="https://capitalflow.example.vn", hsts_subdomains=True)
+    monkeypatch.setattr("app.main.get_settings", lambda: sub)
+    assert c.get("/").headers["strict-transport-security"] == "max-age=31536000; includeSubDomains"
+    monkeypatch.setattr("app.main.get_settings", lambda: Settings(_env_file=None))
+    assert "strict-transport-security" not in Client(app).get("/").headers
+
+
+def test_case_list_query_count_does_not_grow_with_page(world, factory):
+    """Đo 23/12/2026: danh sách hồ sơ chạy 3 truy vấn cho mỗi hồ sơ. Nay số truy vấn cố định, không phụ thuộc số dòng."""
+    from sqlalchemy import event
+    rm = world("rm1")
+    give_consent(rm, "SME1091")
+    assess(rm, "SME1091")
+    engine = factory.kw["bind"]
+    seen = []
+    listen = lambda *a: seen.append(1)  # noqa: E731
+    event.listen(engine, "before_cursor_execute", listen)
+    try:
+        body = ok(rm.get(f"{API}/smes?limit=50"))
+    finally:
+        event.remove(engine, "before_cursor_execute", listen)
+    assert len(body["items"]) >= 3
+    assert len(seen) <= 10, len(seen)
+    row = next(i for i in body["items"] if i["id"] == "SME1091")
+    assert row["verdict"]["code"] and row["consent"] == "valid"

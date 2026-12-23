@@ -10,7 +10,38 @@ from . import eligibility as el
 from . import financing as fin
 from .forecast import CashItem, Week, analyze, intraweek_warnings, run_balances, safety_buffer, week_of, weeks_from_items
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.2.0"
+# Ngày nghỉ trong 26 tuần kể từ ngày chốt 03/12/2026: ngân hàng và khách mua thường không chuyển tiền.
+# Ngày lễ cố định theo Bộ luật Lao động 2019 Điều 112; Tết Nguyên đán theo thông báo lịch nghỉ năm 2027 của Bộ Nội vụ.
+# Chỉ dùng để cảnh báo, không đổi ngày nhận hay trả tiền trong phép tính.
+HOLIDAYS = (
+    (date(2027, 1, 1), date(2027, 1, 1), "Tết Dương lịch"),
+    (date(2027, 2, 4), date(2027, 2, 10), "Tết Nguyên đán"),
+    (date(2027, 4, 16), date(2027, 4, 16), "Giỗ Tổ Hùng Vương (10/3 âm lịch)"),
+    (date(2027, 4, 30), date(2027, 5, 1), "nghỉ lễ 30/4 và 1/5"),
+)
+
+
+QUOTE_NOTE = "Xin báo giá thật: chi phí đang tính theo mức lãi trần của danh mục minh họa"
+# Câu viết cho RM, đổi lời khi doanh nghiệp đọc bản tư vấn. Nội dung giữ nguyên, chỉ bỏ ghi chú công việc nội bộ.
+CUSTOMER_TEXT = {QUOTE_NOTE: "Lãi và phí ở trên ước tính theo mức lãi suất cao nhất của sản phẩm. Chi phí thực tế theo báo giá chính thức của tổ chức cấp vốn"}
+
+
+def holiday(d: date) -> str | None:
+    return next((label for a, b, label in HOLIDAYS if a <= d <= b), None)
+
+
+def debt_ratios(total: int, revenue: int | None, ebitda: int | None) -> tuple[str | None, str | None]:
+    """(tổng dư nợ / doanh thu 12 tháng, tổng dư nợ / EBITDA 12 tháng). EBITDA không dương thì không tính."""
+    return (str((Decimal(total) / revenue).quantize(Decimal("0.001"))) if revenue else None,
+            str((Decimal(total) / ebitda).quantize(Decimal("0.01"))) if ebitda and ebitda > 0 else None)
+
+
+def trade_credit_cost(discount: Decimal, days: int) -> Decimal | None:
+    """Chi phí năm tương đương của chiết khấu thanh toán sớm: d / (1 - d) × 365 / số ngày nhận sớm."""
+    if days <= 0 or not 0 < discount < 1:
+        return None
+    return (discount / (1 - discount) * Decimal(365) / days).quantize(Decimal("0.0001"))
 MIN_COVERAGE = Decimal("0.70")
 DEFAULT_PARAMS = {"quotes": {}, "defer_days": 30, "early_discount": "0.02", "agreed": [], "time_confirmed": False,
                   "structural_confirmed": False}
@@ -91,6 +122,39 @@ def _loan_json(o: fin.LoanOption, need: int) -> dict:
     }
 
 
+def _alternatives(snapshot: Mapping, result: dict, ev: Evidence, ncs: Sequence) -> list[dict]:
+    """Việc nên làm thay cho khoản vay khi kết luận là không nên vay (đề bài mục 5.1: vốn chủ, điều khoản nhà cung cấp, thu tiền nhanh hơn).
+    Chỉ là phép tính trên số liệu của hồ sơ, không đặt ngưỡng, không đổi kết luận. RM chọn và tự kiểm với khách hàng."""
+    p, pos, out = snapshot["profile"], result["position"], []
+    E = pos["evidence"]
+
+    def add(kind: str, text: str, *keys: str) -> None:
+        out.append({"kind": kind, "text": text, "evidence": list(keys)})
+
+    if str(p.get("no_qua_han")) == "1":
+        add("resolve_overdue", "Xử lý dứt điểm khoản nợ quá hạn với tổ chức tín dụng trước: khi còn nợ quá hạn, các kênh cấp vốn trong danh mục không nhận hồ sơ mới")
+    if pos["deficit"]:
+        add("owner_funds", "Bổ sung vốn chủ hoặc nguồn không phải nợ vay (thu hồi khoản cho vay chủ sở hữu, bán tài sản không dùng tới) đủ bù phần thiếu tiền thật trước tuần âm đầu tiên",
+            E["deficit"], *([E["first_negative"]] if "first_negative" in E else []))
+    ebitda = pos.get("ebitda_12m")
+    if ebitda is not None and ebitda < 0:
+        gap = -ebitda // 12 + (1 if -ebitda % 12 else 0)
+        add("fix_margin", "Đưa hoạt động về hòa vốn trước khi cân nhắc vay: mỗi tháng cần giảm chi phí hoặc tăng lợi nhuận gộp ít nhất bằng mức lỗ bình quân tháng",
+            E["ebitda"], ev.add("Mức cần cải thiện EBITDA mỗi tháng để hòa vốn", gap, "VND", "Tính toán", "EBITDA 12 tháng âm / 12, làm tròn lên"))
+    overdue = [r for r in snapshot.get("receivables", []) if r.get("status") == "qua_han"]
+    if overdue:
+        add("collect_overdue", "Thu hồi các khoản phải thu đã quá hạn",
+            ev.add("Phải thu quá hạn cần thu hồi", sum(r["amount"] for r in overdue), "VND", "Công nợ phải thu", f"cộng {len(overdue)} hóa đơn"))
+    covering = [n for n in ncs if n.covers]
+    if covering:
+        add("partner_terms", f"Đề nghị đối tác dời ngày thanh toán: {len(covering)} biện pháp trong bảng biện pháp không vay đủ giữ số dư trên mức an toàn nếu đối tác đồng ý")
+    elif ncs:
+        add("partner_terms", "Đàm phán lùi hạn trả nhà cung cấp hoặc thu tiền sớm từ khách mua: từng biện pháp trong bảng chưa đủ một mình, cần kết hợp với các việc trên")
+    else:
+        add("partner_terms", "Đàm phán điều khoản thanh toán với nhà cung cấp và khách mua: hồ sơ chưa có hóa đơn nào dời ngày được để tính sẵn")
+    return out
+
+
 def _causes(snapshot: Mapping, weeks: Sequence[Week], pos, ev: Evidence, as_of: date) -> list[dict]:
     """Dấu hiệu tính được từ số liệu. Đây là gợi ý để RM xác minh, không phải kết luận nhân quả."""
     p, out = snapshot["profile"], []
@@ -150,13 +214,15 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
         missing.append("Dự báo đủ 26 tuần")
     result: dict[str, Any] = {
         "engine_version": ENGINE_VERSION, "as_of": as_of.isoformat(), "params": prm, "missing": missing, "weeks": [], "options": [],
-        "non_credit": [], "eligibility": [], "causes": [], "recommendation": None, "home_bank_alternative": None,
+        "non_credit": [], "eligibility": [], "causes": [], "recommendation": None, "home_bank_alternative": None, "alternatives": [],
         "position": None, "intraweek": {"available": bool(items) and not snapshot.get("weeks"), "warnings": []},
         "evidence": ev.items,
     }
 
     def verdict(code: str, reasons: list[str]) -> dict:
         result["verdict"] = {"code": code, "title": VERDICTS[code], "reasons": reasons}
+        if code == "do_not_borrow":
+            result["alternatives"] = _alternatives(snapshot, result, ev, ncs)
         return result
 
     scoped = [q for q in products if el.in_scope(p, q, home_bank) is not False]
@@ -164,7 +230,7 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
     result["eligibility"] = [
         {"product_id": q["ma_san_pham"], "name": q["ten_san_pham"], "provider": q["nha_cung_cap"],
          "status": checks[q["ma_san_pham"]].status, "rate_status": q.get("co_so_lai_suat", ""),
-         "reasons": [{"condition": r.condition, "status": r.status, "text": r.text} for r in checks[q["ma_san_pham"]].reasons]}
+         "reasons": [{"condition": r.condition, "status": r.status, "text": r.text, "note": r.note} for r in checks[q["ma_san_pham"]].reasons]}
         for q in scoped]
     if missing:
         return verdict("insufficient_data", ["Còn thiếu: " + ", ".join(missing)])
@@ -208,7 +274,9 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
     ncs = fin.non_credit_options(as_of, pos, weeks, snapshot["receivables"], snapshot["payables"], int(prm["defer_days"]),
                                  Decimal(str(prm["early_discount"])), frozenset(prm["agreed"]))
     for n in ncs:
-        result["non_credit"].append({
+        early = (n.from_date - n.to_date).days if n.kind == "early_collection" else 0
+        annual = trade_credit_cost(Decimal(str(prm["early_discount"])), early) if early else None
+        result["non_credit"].append({"annual_cost": None if annual is None else str(annual), "days_earlier": early or None,
             "kind": n.kind, "ref": n.ref, "counterparty": n.counterparty, "amount": n.amount, "from": n.from_date.isoformat(),
             "to": n.to_date.isoformat(), "cost": n.cost, "covers": n.covers, "clears_deficit": n.clears_deficit, "agreed": n.agreed,
             "min_balance": min(n.balances), "balances": list(n.balances),
@@ -291,7 +359,7 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
                         rate = Decimal(t.cost - leg.fee) * 365 / leg.principal / leg.days
                         alt["break_even_rate"] = str(rate.quantize(Decimal("0.0001"))) if rate > 0 else None
             else:
-                alt["blocking"] = [f"{e['name']}: {r['text']}" for e in result["eligibility"] if e["provider"] == home_bank
+                alt["blocking"] = [f"{e['name']}: {r['text']}" + (f" ({r['note']})" if r.get("note") else "") for e in result["eligibility"] if e["provider"] == home_bank
                                    for r in e["reasons"]] or ["Không có sản phẩm trong phạm vi"]
             result["home_bank_alternative"] = alt
 
@@ -310,14 +378,26 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
                        "note": "Ước tính với giả định phần tiền thiếu dùng để mua hàng bán ra ở biên lợi nhuận gộp hiện tại. RM cần xác nhận.",
                        "evidence": {"gross": ev.add("Lợi nhuận gộp ước tính giữ được", gross, "VND", "Ước tính", "thiếu hụt / (1 - biên) × biên"),
                                     "net": ev.add("Lợi ích ròng ước tính", gross - cost, "VND", "Ước tính", "lợi nhuận gộp giữ được - chi phí")}}
-        result["recommendation"] = {"kind": kind, "index": index, "conditions": conditions, "risks": risks, "documents": docs, "benefit": benefit}
+        metrics = None
+        if kind == "loan":
+            debt, rev, new = _int(p.get("du_no_hien_huu_vnd")), _int(p.get("doanh_thu_12_thang_vnd")), loans[index].principal
+            # Ô dư nợ để trống là chưa khai báo, không phải không có nợ: không tính tổng và tỷ lệ
+            total = None if debt is None else debt + new
+            ratios = (None, None) if total is None else debt_ratios(total, rev, ebitda)
+            metrics = {"existing_debt": debt, "new_principal": new, "total_debt": total, "revenue_12m": rev, "ebitda_12m": ebitda,
+                       "debt_to_revenue": ratios[0], "debt_to_ebitda": ratios[1],
+                       "note": ("Chưa khai báo dư nợ hiện hữu nên chưa tính được tổng nghĩa vụ nợ. Cần tra cứu CIC. " if debt is None else "")
+                       + "Chỉ số tham khảo để RM và bộ phận thẩm định xem xét. Ngưỡng chấp nhận do chính sách tín dụng của ngân hàng quy định, hệ thống không tự đặt ngưỡng.",
+                       "evidence": {} if total is None else {"total": ev.add("Tổng dư nợ sau khi vay", total, "VND", "Tính toán", "dư nợ hiện hữu + số tiền vay mới")}}
+        result["recommendation"] = {"kind": kind, "index": index, "conditions": conditions, "risks": risks, "documents": docs, "benefit": benefit,
+                                    "debt_metrics": metrics}
 
-    def loan_conditions(o: fin.LoanOption) -> tuple[list[str], list[str]]:
+    def loan_conditions(o: fin.LoanOption, record: bool = True) -> tuple[list[str], list[str]]:
         c = list(o.notes)
         if o.timing == fin.TIMING_CONFIRM and not prm["time_confirmed"]:
             c.append("Xác nhận giờ tiền về vì ngày nhận tiền sát hoặc trùng ngày phải chi")
         if any(x.rate_basis == "tran_danh_muc" for x in o.legs):
-            c.append("Xin báo giá thật: chi phí đang tính theo mức lãi trần của danh mục minh họa")
+            c.append(QUOTE_NOTE)
         lacking = [d["name"] for d in snapshot.get("documents", []) if d["status"] != "co_san"]
         if lacking:
             c.append("Bổ sung giấy tờ: " + ", ".join(lacking))
@@ -328,14 +408,31 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
         if len(o.legs) > 1:
             c.append("Cần các bên cấp vốn đồng ý cho vay cùng lúc")
         risks = []
+        for x in o.legs:
+            if holiday(x.draw):
+                risks.append(f"Ngày nhận tiền dự kiến {x.draw:%d/%m/%Y} rơi vào {holiday(x.draw)}: cần hỏi ngân hàng lịch giải ngân thực tế")
+        if o.receipt and holiday(o.receipt.on):
+            risks.append(f"Ngày thu {o.receipt.label} ({o.receipt.on:%d/%m/%Y}) rơi vào {holiday(o.receipt.on)}: tiền có thể về sau kỳ nghỉ, xem phép thử tiền về trễ")
+        debt = _int(p.get("du_no_hien_huu_vnd"))
+        if debt is None:
+            risks.append("Chưa khai báo dư nợ hiện hữu: chưa biết tổng nghĩa vụ nợ và lịch trả gốc. Cần tra cứu CIC trước khi đề xuất")
+        elif debt:
+            amount = f"{debt:,}".replace(",", ".")
+            risks.append(f"Dự báo chỉ gồm lãi của dư nợ hiện hữu {amount} đồng, chưa gồm trả gốc: kết quả giả định khoản này được gia hạn "
+                         "hoặc giải ngân lại. Cần xác nhận lịch trả gốc với tổ chức cho vay")
         if o.receipt:
             br = fin.first_breach(o.balances, as_of, o.receipt.on, o.receipt.amount, buffer)
-            result["first_breach"] = br
-            if br["zero"]:
+            if record:
+                result["first_breach"] = br
+            if br["zero"] and record:
                 ev.add("Số ngày trễ đầu tiên làm số dư âm", br["zero"]["days"], "days", "Kiểm tra tiền về trễ")
+            if br["zero"]:
                 risks.append(f"{o.receipt.label} là nguồn trả nợ: về trễ {br['zero']['days']} ngày thì số dư cuối tuần {br['zero']['week']} bị âm")
         return c, risks
 
+    # Rủi ro riêng của từng phương án, để bản tư vấn chọn khác phương án đứng đầu vẫn mang đủ rủi ro
+    for i, o in enumerate(loans):
+        result["options"][i]["risks"] = loan_conditions(o, record=False)[1] if not o.problems else []
     if ebitda is not None and ebitda < 0 and not pos.recovers:
         why = ["EBITDA 12 tháng âm và số dư không phục hồi trong 26 tuần: vay thêm chỉ làm tăng nợ, không xử lý được nguyên nhân"]
         if not prm["structural_confirmed"]:
@@ -371,6 +468,41 @@ def assess(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | Non
     if any(n.covers for n in ncs):
         why.append("Có biện pháp không vay đủ xử lý thiếu hụt nếu đối tác đồng ý, xem bảng biện pháp không vay")
     return verdict("do_not_borrow", why)
+
+
+SENSITIVITY_STEPS = (1, 2, 3, 5, 10, 15, 20)
+
+
+def _is_receivable(ref: str, keep: set[str]) -> bool:
+    # Excel có thể tách một hóa đơn thành nhiều dòng "HD01#2"; số hóa đơn tự chứa "#" vẫn được nhận
+    return ref in keep or ref.rsplit("#", 1)[0] in keep
+
+
+def scale_inflows(snapshot: Mapping, factor: Decimal) -> dict:
+    """Bản sao số liệu với dòng thu theo tuần nhân factor. Với lịch thu chi nhập từ Excel (items), dòng thu trùng số hóa đơn
+    phải thu giữ nguyên: đó là chứng từ, không phải dự báo. Dataset ban tổ chức không có items nên toàn bộ dòng thu tuần giảm đều."""
+    keep = {r["ref"] for r in snapshot.get("receivables", [])}
+    out = dict(snapshot)
+    out["weeks"] = [dict(w, inflow=int(Decimal(w["inflow"]) * factor)) for w in snapshot.get("weeks", [])]
+    out["items"] = [dict(i, amount=int(Decimal(i["amount"]) * factor)) if i["direction"] == "in" and not _is_receivable(i["ref"], keep) else i
+                    for i in snapshot.get("items", [])]
+    return out
+
+
+def inflow_sensitivity(snapshot: Mapping, products: Sequence[Mapping], params: Mapping | None, home_bank: str, base_code: str) -> dict:
+    """Mức thu thấp hơn dự báo nhỏ nhất (trong SENSITIVITY_STEPS, %) làm kết luận đổi. Chỉ để RM biết kết luận vững tới đâu:
+    không đổi kết luận, không đặt ngưỡng. Kiểm trên 1.350 hồ sơ (23/12/2026): thu giảm 1% đổi 6,3% kết luận, giảm 5% đổi 45,7%."""
+    steps = list(SENSITIVITY_STEPS)
+    if base_code == "insufficient_data":
+        return {"steps": steps, "held_pct": None, "pct": None, "to": None}
+    held = 0
+    for pct in SENSITIVITY_STEPS:
+        code = assess(scale_inflows(snapshot, Decimal(100 - pct) / 100), products, params, home_bank)["verdict"]["code"]
+        if code != base_code:
+            # Chỉ biết kết luận đổi ở đâu đó trong khoảng (held_pct, pct], không phải đúng tại pct
+            return {"steps": steps, "held_pct": held, "pct": pct, "to": code, "to_title": VERDICTS[code]}
+        held = pct
+    return {"steps": steps, "held_pct": held, "pct": None, "to": None}
 
 
 def simulate_delay(result: Mapping, option_index: int | None, days: Sequence[int]) -> dict:

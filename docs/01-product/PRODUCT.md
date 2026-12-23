@@ -4,8 +4,8 @@
 
 | Vai trò | Việc làm được |
 |---|---|
-| RM | Tạo hồ sơ, ghi nhận đồng ý, nhập Excel, đánh giá, thử tiền về trễ, hỏi AI, soạn, trình và công bố tư vấn |
-| Người duyệt | Xem hồ sơ được phân công; duyệt, yêu cầu sửa hoặc từ chối kèm lý do |
+| RM | Tạo hồ sơ, ghi nhận đồng ý, nhập Excel, đánh giá, thử tiền về trễ, hỏi AI, soạn, trình và công bố tư vấn. Kiêm người duyệt: duyệt, yêu cầu sửa hoặc từ chối bản của RM khác cùng phụ trách hồ sơ |
+| Người duyệt (vai trò cũ) | Chỉ còn cho tài khoản đã tạo trước đây. Tài khoản mới không cấp vai trò này |
 | SME | Đọc bản tư vấn đã công bố của chính mình |
 | Quản trị | Cấp và khóa tài khoản, phân công hồ sơ, nạp dataset, xem nhật ký. Không xem nội dung hồ sơ |
 
@@ -35,3 +35,5 @@ Kèm theo: đăng nhập, quản trị, nhật ký.
 ## Các kết luận
 
 Không cần vốn; chỉ thiếu tiền dự phòng; xử lý không cần vay; nên vay; nên vay kèm điều kiện; không nên vay; chưa đủ dữ liệu. Không kết luận nào có nghĩa là khoản vay đã được duyệt.
+
+"Không nên vay" luôn kèm việc nên làm thay: xử lý nợ quá hạn (nếu có), vốn chủ đủ bù thiếu thật, mức cải thiện EBITDA mỗi tháng để hòa vốn (nếu đang lỗ), thu hồi phải thu quá hạn, đàm phán điều khoản với đối tác. Mỗi kết luận kèm độ nhạy theo mức dòng thu thấp hơn dự báo 1–20%.

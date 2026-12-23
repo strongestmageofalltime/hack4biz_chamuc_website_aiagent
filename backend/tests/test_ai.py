@@ -102,3 +102,21 @@ def test_without_key_says_not_connected(world):
     assert rm.get("/api/v1/ai/status").json() == {"connected": False, "model": None}
     r = rm.post(f"/api/v1/assessments/{a['id']}/ask", json={"question": "Vì sao thiếu tiền?"})
     assert r.status_code == 503 and r.json()["error"]["code"] == "AI_NOT_CONNECTED"
+
+
+def test_prompt_document_matches_code():
+    """Đề bài: tài liệu Prompt Engineering phải khớp với mã. Đổi lời nhắc, công cụ hay tham số mà quên tài liệu thì kiểm thử này hỏng."""
+    import re
+    from pathlib import Path
+    doc = (Path(__file__).resolve().parents[2] / "docs/04-ai/PROMPT_ENGINEERING.md").read_text(encoding="utf-8")
+    system = re.search(r"<!-- SYSTEM:BEGIN -->\n```text\n(.*?)\n```\n<!-- SYSTEM:END -->", doc, re.S).group(1)
+    assert system == ai.SYSTEM
+    for t in ai.TOOLS:
+        f = t["function"]
+        row = next(line for line in doc.splitlines() if line.startswith(f"| `{f['name']}` |"))
+        assert f["description"] in row and all(f"`{p}`" in row for p in f["parameters"].get("properties", {}))
+    tools_section = doc.split("## 4. Công cụ", 1)[1].split("\n## ", 1)[0]
+    assert len(re.findall(r"^\| `[a-z_]+` \|", tools_section, re.M)) == len(ai.TOOLS)
+    d = Settings(_env_file=None)
+    assert f"`{d.ai_model}`" in doc and f"| `max_tokens` | {d.ai_max_tokens} |" in doc and "| `temperature` | 0 " in doc
+    assert f"| Số lần gọi công cụ tối đa | {d.ai_max_tool_calls} " in doc and f"| Thời gian chờ tổng | {int(d.ai_timeout_seconds)} giây" in doc

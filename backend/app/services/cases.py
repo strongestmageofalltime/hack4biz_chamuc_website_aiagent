@@ -81,6 +81,7 @@ def run_assessment(db: Session, user: User, sme_id: str, params: dict) -> Assess
     if set(params.get("agreed", [])) - refs:
         raise AppError(422, "UNKNOWN_REF", "Thỏa thuận nhắc tới hóa đơn không có trong hồ sơ")
     result = recommend.assess(snap.payload, products, params, get_settings().home_bank)
+    result["sensitivity"] = recommend.inflow_sensitivity(snap.payload, products, params, get_settings().home_bank, result["verdict"]["code"])
     row = Assessment(sme_id=sme_id, snapshot_id=snap.id, params=params, result=result, created_by=user.id)
     db.add(row)
     db.flush()

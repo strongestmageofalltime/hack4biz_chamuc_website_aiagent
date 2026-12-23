@@ -2,13 +2,13 @@
 
 Công cụ giúp chuyên viên quan hệ khách hàng (RM) tư vấn vốn lưu động cho doanh nghiệp vừa và nhỏ. Hack4Biz Vòng 2, Chủ đề 1.
 
-RM nhập dòng tiền của khách, hệ thống dự báo 26 tuần, tính số tiền thiếu, so sánh các cách bù thiếu (có cả cách không cần vay), thử tình huống tiền về trễ rồi soạn bản tư vấn. Một người khác duyệt trước khi khách hàng đọc được. Đây là công cụ tư vấn, không phê duyệt khoản vay.
+RM nhập dòng tiền của khách, hệ thống dự báo 26 tuần, tính số tiền thiếu, so sánh các cách bù thiếu (có cả cách không cần vay), thử tình huống tiền về trễ rồi soạn bản tư vấn. Một RM khác cùng phụ trách hồ sơ duyệt trước khi khách hàng đọc được (RM kiêm người duyệt). Đây là công cụ tư vấn, không phê duyệt khoản vay.
 
 ## Mở web
 
 ### Lần đầu, trên máy mới (Windows)
 
-1. Cài Python 3.14 từ https://www.python.org/downloads/windows/ và đánh dấu ô "Add python.exe to PATH".
+1. Cài Python 3.12 trở lên từ https://www.python.org/downloads/windows/ và đánh dấu ô "Add python.exe to PATH". Kiểm thử chạy trên 3.12.
 2. Tải mã về: trên GitHub bấm **Code**, chọn **Download ZIP**, rồi giải nén. Không chạy thẳng trong file ZIP.
 3. Bấm đúp `MO_WEB.bat`. Nếu Windows hỏi có chạy không, chọn chạy. File này tự cài thư viện (cần mạng, mất vài phút), tạo cơ sở dữ liệu và nạp dataset.
 4. Cửa sổ hỏi tên đăng nhập, họ tên và mật khẩu quản trị: bạn tự đặt. Gõ mật khẩu sẽ không hiện chữ.
@@ -42,12 +42,28 @@ Các lệnh lẻ (`migrate`, `create-admin`, `import-dataset`, `run`, `stop`) xe
 
 ## Luồng sử dụng
 
-1. Quản trị: cấp một tài khoản RM, một người duyệt và một SME, rồi phân công hồ sơ (ví dụ SME1091) cho cả ba.
+1. Quản trị: cấp hai tài khoản RM và một SME, rồi phân công hồ sơ (ví dụ SME1091) cho cả ba.
 2. RM: ghi nhận văn bản đồng ý, bấm "Đánh giá nhu cầu vốn", xem Dự báo, Phương án, Tiền về trễ, soạn và trình bản tư vấn.
-3. Người duyệt: duyệt, yêu cầu sửa hoặc từ chối kèm lý do.
+3. RM thứ hai (mục Chờ duyệt): duyệt, yêu cầu sửa hoặc từ chối kèm lý do. Muốn cho RM tự duyệt bản của mình, đặt `ALLOW_SELF_REVIEW=true` trong `.env`; nhật ký và bản tư vấn sẽ ghi là tự duyệt.
 4. RM: công bố. SME đăng nhập và đọc.
 
 Khách hàng không có trong dataset: RM tạo hồ sơ, tải file Excel mẫu, điền lịch thu chi rồi nhập lại.
+
+Doanh nghiệp tự phục vụ:
+
+1. Doanh nghiệp vào trang chủ, bấm "Đăng ký doanh nghiệp", nhập mã số thuế, người liên hệ, tài khoản và tick đồng ý chính sách dữ liệu. Tài khoản ở trạng thái chờ duyệt.
+2. Quản trị viên (Đăng ký doanh nghiệp): tạo hồ sơ mới hoặc gắn hồ sơ cũ cùng mã số thuế, chọn RM phụ trách, duyệt hoặc từ chối kèm lý do. Doanh nghiệp nhận thông báo và email.
+3. Doanh nghiệp (Dữ liệu và xử lý): tải file mẫu, tick đồng ý, gửi file. Sai mẫu thì thấy ngay lỗi theo ô.
+4. RM (Dữ liệu doanh nghiệp gửi): xem file, chấp nhận (cần văn bản đồng ý còn hiệu lực) hoặc từ chối kèm lý do.
+5. Hai bên hỏi đáp ở mục Trao đổi; mỗi tin mới có thông báo trong hệ thống và email.
+
+## Bật đăng nhập Google và gửi email
+
+Điền trong `.env` rồi khởi động lại (xem `.env.example`):
+
+- `PUBLIC_BASE_URL`: địa chỉ người dùng mở web, ví dụ `http://127.0.0.1:8000`.
+- Google: tạo OAuth client loại "Web application", thêm redirect URI `<PUBLIC_BASE_URL>/api/v1/auth/google/callback`, điền `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Google chỉ đăng nhập vào tài khoản đã có email trùng với email Google đã xác minh.
+- SMTP: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Khi chưa điền, thư nằm trong Quản trị, mục Hộp thư đi; bấm "Gửi lại thư chưa gửi" sau khi đã cấu hình.
 
 ## Bật trợ lý AI
 
@@ -68,8 +84,11 @@ Máy cài bằng `MO_WEB.bat` cần thêm thư viện kiểm thử: `.venv\Scrip
 ```powershell
 .venv\Scripts\python -B scripts\verify_dataset.py
 ```
+```powershell
+.venv\Scripts\python -B scripts\profile_dataset.py
+```
 
-Lần lượt là: toàn bộ kiểm thử, đối chiếu bộ luyện tập của ban tổ chức, và so mã băm để chắc dataset không bị đổi. Kết quả mới nhất ở [docs/06-testing/TESTING.md](docs/06-testing/TESTING.md).
+Lần lượt là: toàn bộ kiểm thử, đối chiếu bộ luyện tập của ban tổ chức, so mã băm để chắc dataset không bị đổi, và kiểm chất lượng dữ liệu (khóa trùng, khóa ngoại, số dư cộng trừ khớp). Sao lưu cơ sở dữ liệu: `.venv\Scripts\python manage.py backup`. Kết quả mới nhất ở [docs/06-testing/TESTING.md](docs/06-testing/TESTING.md).
 
 Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng lãi suất trần trong danh mục khi chưa có báo giá.
 
@@ -90,7 +109,8 @@ Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng
 
 - **Đầu vào:** tư vấn toàn thị trường; EBITDA 12 tháng âm 2.772.152.000 đồng.
 - **Đầu ra:** không nên vay. Số dư âm từ tuần 4 và không phục hồi; tới tuần 26 thiếu 3.076.525.000 đồng.
-- **Vì sao:** doanh nghiệp lỗ kéo dài và không có khoản thu nào đủ trả nợ. Vay thêm chỉ làm tăng nợ. Hệ thống chặn đề xuất vay, kể cả khi RM gọi thẳng API.
+- **Việc nên làm thay:** bổ sung vốn chủ hoặc nguồn không phải nợ vay đủ bù 3.076.525.000 đồng thiếu thật trước tuần 4; đưa hoạt động về hòa vốn, tức cải thiện EBITDA khoảng 231.012.667 đồng mỗi tháng (EBITDA 12 tháng −2.772.152.000 đồng); thu hồi 192.864.000 đồng phải thu đã quá hạn; đàm phán điều khoản thanh toán với đối tác.
+- **Vì sao:** doanh nghiệp lỗ kéo dài và không có khoản thu nào đủ trả nợ. Vay thêm chỉ tài trợ cho khoản lỗ và làm tăng nợ. Hệ thống chặn đề xuất vay, kể cả khi RM gọi thẳng API.
 
 ### SME1332: hộ kinh doanh, hỏi nhà cung cấp trước
 
@@ -98,8 +118,35 @@ Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng
 - **Đầu ra:** thiếu 403.672.000 đồng ở tuần 2, cần 434.000.000 đồng. Thấu chi P-VPB-OD-HDDT tốn 6.064.110 đồng, kèm điều kiện hỏi nhà cung cấp cho lùi hóa đơn AP-SME1332-0035. Khi RM ghi nhận họ đã đồng ý, kết luận đổi thành xử lý không cần vay.
 - **Vì sao:** lùi hóa đơn 438.871.000 đồng đủ giữ số dư trên mức an toàn mà không tốn chi phí. Khoản vay còn sát ngày phải chi nên cần xác nhận giờ tiền về.
 
+### Tình huống biên
+
+Kết quả thật của bộ tính 1.2.0 trên các hồ sơ của tập luyện tập (không phải ba hồ sơ bắt buộc):
+
+| Hồ sơ | Tình huống | Kết quả | Vì sao đúng |
+|---|---|---|---|
+| SME0131 | Không thiếu tiền | Không cần vốn; số dư thấp nhất 5.952.691.000 đồng, trên mức an toàn 590.300.000 đồng | Nhu cầu bằng 0 nên dừng, không chào sản phẩm (luật tham chiếu mục 6.3) |
+| SME0193 | Nợ quá hạn, CIC nhóm 4 | Không nên vay; 0/14 sản phẩm đạt. Việc nên làm: xử lý dứt điểm nợ quá hạn trước, bổ sung vốn chủ 642.019.000 đồng, thu hồi 218.192.000 đồng phải thu quá hạn | Phụ lục A điều kiện 2 loại mọi kênh khi còn nợ quá hạn |
+| SME0403 | Thiếu ở tuần 13 và tuần 26, lỗ | Không nên vay; số dư không phục hồi, đáy −2.917.067.000 đồng ở tuần 26 | Nhìn đủ 26 tuần chứ không dừng ở 13 tuần điều hành; EBITDA 12 tháng âm |
+| SME1245 | Doanh nghiệp 2 năm, thiếu từ tuần 1, chỉ VPBank | Nên vay kèm điều kiện; thiếu 370.562.000 đồng, cần 435.000.000 đồng; 3/12 sản phẩm VPBank đạt | Doanh thu dưới sàn loại các kênh lớn, còn kênh nhỏ và biện pháp lùi hạn trả |
+
+Thêm: nhập Excel sai mẫu (báo lỗi theo ô), số liệu cũ sau khi có file mới (chặn gửi duyệt), rút đồng ý dữ liệu (dừng đánh giá, doanh nghiệp không còn thấy bản cũ), thiếu trường bắt buộc (kết luận "Chưa đủ dữ liệu"), AI trả lời có số tự viết (bị từ chối). Xem [docs/06-testing/TESTING.md](docs/06-testing/TESTING.md).
+
+Mỗi kết luận có dòng **độ nhạy**: chạy lại với dòng thu thấp hơn dự báo 1–20% và cho biết kết luận còn giữ tới đâu (SME0009 giữ ở 3%, đổi ở 5%; SME1091 giữ ở 2%, đổi ở 3%; SME0007 giữ tới 20%). Đây là cảnh báo cho RM, không đổi kết luận.
+
+## Giả định và dữ liệu mô phỏng
+
+- **Dữ liệu:** toàn bộ 1.350 hồ sơ là dữ liệu tổng hợp của ban tổ chức, ngày chốt 03/12/2026. Hệ thống ghi "Dữ liệu giả lập của ban tổ chức" trên mỗi hồ sơ. Khách hàng mới nhập bằng file Excel mẫu.
+- **Tích hợp ngân hàng chưa có:** CIC, core banking, sao kê và hóa đơn điện tử chưa kết nối. Các trường tương ứng (nhóm nợ CIC, nợ quá hạn, số dư, hóa đơn) đọc từ dataset hoặc file Excel. Mỗi nguồn đi qua một bộ đọc riêng (`backend/app/services/dataset_reader.py`, `excel_import.py`) để thay bằng API thật mà không đổi bộ tính.
+- **Lãi suất:** chỉ thấu chi hóa đơn điện tử VPBank có lãi công khai (1,7%/tháng, quy đổi 20,4%/năm theo dataset). Sản phẩm khác dùng mức trần của danh mục minh họa và ghi "Xin báo giá thật"; RM nhập báo giá thì dùng báo giá.
+- **Tham số:** mức an toàn, ngưỡng phủ 70%, thứ tự xếp hạng, chiết khấu trả sớm 2%, lùi hạn 30 ngày; giá trị, lý do và nguồn ở [docs/08-management/DECISION_LOG.md](docs/08-management/DECISION_LOG.md) và [docs/01-product/PRODUCT.md](docs/01-product/PRODUCT.md).
+- **Hộ kinh doanh không có báo cáo tài chính:** bộ tính chỉ cần dòng tiền tuần, công nợ và doanh thu 12 tháng, không cần bảng cân đối. Hộ kinh doanh được đánh giá từ dòng tiền tài khoản, hóa đơn và doanh thu kê khai, giống doanh nghiệp (ví dụ SME1332).
+- **Gốc vay hiện hữu:** dự báo của dataset chỉ gồm lãi. Khuyến nghị vay luôn kèm rủi ro "chưa gồm trả gốc" và yêu cầu RM xác nhận lịch trả gốc.
+- **Không phải phê duyệt tín dụng:** kết luận là gợi ý tư vấn cho RM. Bản tư vấn phải qua người duyệt mới đến khách hàng; hệ thống không giải ngân, không giao dịch, không ký.
+
 ## Chưa chạy được hoặc chưa kiểm chứng
 
+- Đăng nhập Google và gửi email qua SMTP chưa chạy với khóa thật (chưa có cấu hình). Kiểm thử chỉ phủ phần kiểm state, khớp tài khoản và hộp thư đi.
+- Chưa giới hạn số lần đăng ký và quên mật khẩu theo địa chỉ IP.
 - Trợ lý AI chưa từng gọi mô hình thật. Phần này mới được kiểm thử bằng phản hồi giả trong bộ kiểm thử.
 - PostgreSQL cấu hình được nhưng chưa kiểm thử và cần cài thêm `psycopg`. Mặc định dùng SQLite.
 - Chưa triển khai lên máy chủ nào; ứng dụng chỉ nghe trên máy này (127.0.0.1).
@@ -108,4 +155,4 @@ Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng
 
 ## Tài liệu
 
-[Sản phẩm](docs/01-product/PRODUCT.md) · [Kiến trúc](docs/02-architecture/ARCHITECTURE.md) · [API](docs/03-api/API.md) · [Kiểm thử](docs/06-testing/TESTING.md) · [Tiến độ](docs/08-management/PROGRESS.md) · [Bàn giao](docs/08-management/HANDOFF.md) · [Quyết định](docs/08-management/DECISION_LOG.md)
+[Sản phẩm](docs/01-product/PRODUCT.md) · [Đề xuất tính năng](docs/01-product/DE_XUAT_TINH_NANG.md) · [Phản biện nghiệp vụ](docs/01-product/PHAN_BIEN_NGHIEP_VU.md) · [Kiến trúc](docs/02-architecture/ARCHITECTURE.md) · [API](docs/03-api/API.md) · [Kiểm thử](docs/06-testing/TESTING.md) · [Kiểm định tổng thể](docs/06-testing/KIEM_DINH_TONG_THE.md) · [Đánh giá theo tiêu chí chấm](docs/06-testing/DANH_GIA_GIAM_KHAO.md) · [Prompt Engineering](docs/04-ai/PROMPT_ENGINEERING.md) · [Vận hành](docs/09-operations/RUNBOOK.md) · [Tiến độ](docs/08-management/PROGRESS.md) · [Bàn giao](docs/08-management/HANDOFF.md) · [Quyết định](docs/08-management/DECISION_LOG.md)
