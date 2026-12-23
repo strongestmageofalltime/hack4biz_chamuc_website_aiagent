@@ -180,3 +180,8 @@ def published_for_sme(db: Session, user: User, sme_id: str) -> dict:
              "content": _for_customer(a.content)} for a in rows]
     current = next((x for x in pack if x["state"] == "PUBLISHED"), None)
     return {"sme_id": sme.id, "name": sme.name, "consent": state, "advice": current, "history": [x for x in pack if x is not current]}
+
+
+def published_for_sme_staff(db: Session, sme_id: str) -> Advice | None:
+    """Bản tư vấn đang công bố, cho tóm tắt nội bộ. Người gọi đã kiểm quyền trên hồ sơ."""
+    return db.scalar(select(Advice).where(Advice.sme_id == sme_id, Advice.state == "PUBLISHED").limit(1))

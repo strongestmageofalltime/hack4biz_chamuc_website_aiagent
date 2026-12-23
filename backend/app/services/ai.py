@@ -67,6 +67,18 @@ def format_value(item: dict) -> str:
     return {"week": f"tuần {v}", "days": f"{v} ngày"}.get(unit, str(v))
 
 
+APPROVAL = re.compile(
+    r"(đã|được|sẽ được|chắc chắn)\s+(phê\s+)?duyệt\s+(khoản\s+)?vay|khoản vay (đã |sẽ )?được (phê )?duyệt"
+    r"|chắc chắn\s+(sẽ\s+)?(vay được|được vay|được cấp|được giải ngân|được duyệt)"
+    r"|(đã|sẽ) được giải ngân|(đảm bảo|cam kết)\s+(cho\s+)?(vay|giải ngân|được cấp|duyệt)",
+    re.IGNORECASE)
+
+
+def implies_approval(text: str) -> bool:
+    """Câu nói hoặc ngụ ý khoản vay đã/sẽ chắc chắn được duyệt, cấp hay giải ngân."""
+    return bool(APPROVAL.search(text))
+
+
 def verify(text: str, evidence: dict[str, dict]) -> tuple[list[dict], str | None]:
     """Trả về (các đoạn đã điền số, lỗi). Mã lạ hoặc chữ số tự viết là lỗi."""
     unknown = sorted({m for m in PLACEHOLDER.findall(text) if m not in evidence})
@@ -77,7 +89,7 @@ def verify(text: str, evidence: dict[str, dict]) -> tuple[list[dict], str | None
         return [], "Có con số tự viết không kèm dẫn chứng"
     if not text.strip():
         return [], "Câu trả lời rỗng"
-    if re.search(r"(đã|được|sẽ được|chắc chắn)\s+(phê\s+)?duyệt\s+(khoản\s+)?vay|khoản vay (đã )?được (phê )?duyệt", bare, re.IGNORECASE):
+    if implies_approval(bare):
         return [], "Câu trả lời ngụ ý khoản vay đã được duyệt"
     out, pos = [], 0
     for m in PLACEHOLDER.finditer(text):

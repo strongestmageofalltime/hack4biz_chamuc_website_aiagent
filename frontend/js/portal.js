@@ -1,6 +1,6 @@
 // Cổng doanh nghiệp, trao đổi, thông báo, tài khoản cá nhân và màn hình RM kiểm dữ liệu doanh nghiệp gửi.
-import { action, api, card, consentOf, control, day, facts, filePick, h, invalid, kb, msg, notify, page, reportTable, session, table, TOPIC, tr, uploadOf, when } from "./ui.js";
-import { counts, ROLE_NAME } from "./shell.js";
+import { action, api, card, consentOf, control, day, facts, filePick, h, invalid, kb, msg, notify, page, reportTable, session, table, tr, uploadOf, when } from "./ui.js";
+import { ROLE_NAME } from "./shell.js";
 import { policyBox } from "./public.js";
 import { avatar } from "./brand.js";
 
@@ -62,51 +62,7 @@ export async function notificationsPage() {
       : h("p", { class: "muted" }, "Chưa có thông báo nào. Hệ thống báo ở đây và qua email khi có phản hồi, khi dữ liệu được xử lý hoặc khi có bản tư vấn mới.")));
 }
 
-// --- Trao đổi ---
-function threadView(t, compose) {
-  const me = session.user.id;
-  const list = h("div", { class: "thread", role: "log", "aria-label": "Nội dung trao đổi" },
-    t.items.length ? t.items.map((m) => h("div", { class: "bubble" + (m.author_id === me ? " mine" : "") },
-      h("div", { class: "meta" }, h("b", {}, m.author_id === me ? "Bạn" : m.author), h("span", {}, m.author_role === "SME" ? "Doanh nghiệp" : "Chuyên viên ngân hàng"), h("span", {}, when(m.created_at)), h("span", { class: "tag" }, TOPIC[m.topic])),
-      h("p", {}, m.body))) : h("p", { class: "muted" }, "Chưa có trao đổi nào. Gửi câu hỏi đầu tiên ở khung bên dưới."));
-  setTimeout(() => { list.scrollTop = list.scrollHeight; }, 0);
-  return [list, compose];
-}
-
-function composer(smeId, topic0) {
-  const topic = h("select", {}, Object.entries(TOPIC).map(([k, v]) => h("option", { value: k, selected: k === topic0 }, v)));
-  const text = h("textarea", { maxlength: 4000, placeholder: "Nhập câu hỏi hoặc phản hồi" });
-  return h("div", { class: "composer" }, h("div", { class: "form" }, control("Chủ đề", topic), h("div", { class: "wide" }, control("Nội dung", text))),
-    h("div", { class: "row" }, action("Gửi", async () => {
-      if (text.value.trim().length < 2) { invalid(text, "Nhập nội dung trước khi gửi"); text.focus(); throw new Error("Nội dung trao đổi không được để trống"); }
-      await api("POST", `/smes/${encodeURIComponent(smeId)}/messages`, { body: text.value.trim(), topic: topic.value });
-      reload();
-    }, { primary: true, done: "Đã gửi. Bên kia sẽ nhận thông báo và email." })));
-}
-
-export async function smeMessagesPage(params) {
-  const c = await api("GET", "/my/company"), t = await api("GET", `/smes/${encodeURIComponent(c.id)}/messages`);
-  counts.messages = 0;
-  page({ title: "Trao đổi với ngân hàng", sub: t.staff.length ? "Chuyên viên phụ trách: " + t.staff.map((s) => s.full_name).join(", ") : "Hồ sơ chưa có chuyên viên phụ trách",
-    side: t.staff.length ? h("a", { class: "button", href: "#/sme/chuyen-vien" }, "Thông tin chuyên viên") : null },
-    card(!t.staff.length && msg("wait", "Hồ sơ chưa được phân công chuyên viên. Tin nhắn vẫn được lưu và chuyên viên sẽ thấy khi được phân công."),
-      threadView(t, composer(c.id, params.get("chu-de") || "CHUNG"))));
-}
-
-export async function conversationsPage(smeId) {
-  if (smeId) {
-    const t = await api("GET", `/smes/${encodeURIComponent(smeId)}/messages`);
-    page({ title: t.sme_name, sub: `${t.sme_id} · Trao đổi với doanh nghiệp`, crumbs: [["#/trao-doi", "Trao đổi"], [null, t.sme_id]],
-      side: h("a", { class: "button", href: `#/ho-so/${encodeURIComponent(t.sme_id)}/du-lieu` }, "Mở hồ sơ") }, card(threadView(t, composer(t.sme_id, "CHUNG"))));
-    return;
-  }
-  const list = await api("GET", "/conversations");
-  page({ title: "Trao đổi với khách hàng", sub: "Câu hỏi và phản hồi của doanh nghiệp thuộc hồ sơ bạn được phân công." },
-    card(list.length ? h("ul", { class: "list" }, list.map((c) => h("li", { class: c.unread ? "unread" : "" },
-      h("a", { href: `#/trao-doi/${encodeURIComponent(c.sme_id)}` }, h("span", { class: "t" }, `${c.sme_name} (${c.sme_id})`, c.unread ? ` · ${c.unread} tin mới` : ""), h("span", { class: "w" }, when(c.last.created_at)),
-        h("span", { class: "d" }, `${c.last.author}: ${c.last.body.length > 160 ? c.last.body.slice(0, 157) + "…" : c.last.body}`)))))
-      : h("p", { class: "muted" }, "Chưa có trao đổi nào. Bạn có thể nhắn cho doanh nghiệp từ trang này khi mở một hồ sơ: vào Hồ sơ khách hàng, chọn hồ sơ, bấm Nhắn doanh nghiệp.")));
-}
+// Trao đổi: xem chat.js
 
 // --- Cổng doanh nghiệp ---
 const CONSENT_TEXT = { none: "Ngân hàng chưa ghi nhận văn bản đồng ý dùng dữ liệu của doanh nghiệp.", valid: "Văn bản đồng ý còn hiệu lực.", expired: "Văn bản đồng ý đã hết hạn. Liên hệ chuyên viên để gia hạn.", withdrawn: "Doanh nghiệp đã rút đồng ý." };

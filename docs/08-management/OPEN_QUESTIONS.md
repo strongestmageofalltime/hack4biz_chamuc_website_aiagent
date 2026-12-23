@@ -25,3 +25,11 @@
 - File gốc đề bài không có trong thư mục; luật Phụ lục A lấy từ nội dung được chuyển qua dự án.
 - Dataset chốt số liệu 03/12/2026, nên một số ngày nhận tiền đề xuất đã qua so với hôm nay. Hệ thống tính theo ngày chốt và chỉ nhắc khi số liệu cũ quá 30 ngày.
 - Trễ vài ngày trong cùng một tuần có thể gây thiếu tiền đúng ngày trả nợ mà phép thử theo tuần không thấy.
+
+## Tư vấn trực tuyến (23/12/2026)
+
+- **Thời hạn phản hồi (SLA) và giờ làm việc:** hệ thống đo thời gian tiếp nhận và phản hồi nhưng không hứa thời hạn với khách. Đơn vị vận hành cần chốt SLA trước khi ghi lên giao diện.
+- **Quy trình khiếu nại:** hệ thống đánh dấu và ưu tiên khiếu nại, nhưng chưa có luồng báo cáo theo quy định xử lý khiếu nại của ngân hàng. Cần pháp chế và đơn vị chăm sóc khách hàng xác nhận.
+- **Thời hạn lưu tin nhắn và tệp đính kèm:** hiện lưu vô thời hạn trong cơ sở dữ liệu. Cần chính sách lưu trữ.
+- **Quét mã độc tệp đính kèm:** hiện chỉ kiểm định dạng và chữ ký đầu file. Triển khai thật cần quét mã độc trước khi RM mở.
+

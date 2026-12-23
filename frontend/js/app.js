@@ -5,7 +5,8 @@ import { queuePage, reviewPage, smePage } from "./advice.js";
 import { adminPage, auditPage } from "./admin.js";
 import { HOME, loadCounts, portalFrame, publicFrame } from "./shell.js";
 import { forgotPage, homePage, loginPage, policyPage, processPage, registerPage, resetPage, solutionPage } from "./public.js";
-import { accountPage, conversationsPage, notificationsPage, smeDataPage, smeHome, smeMessagesPage, smeProfilePage, uploadsPage, smeStaffPage } from "./portal.js";
+import { accountPage, notificationsPage, smeDataPage, smeHome, smeProfilePage, uploadsPage, smeStaffPage } from "./portal.js";
+import { smeChatPage, staffChatPage, staffInboxPage } from "./chat.js";
 
 // Gán lại đúng địa chỉ đang mở không phát sinh hashchange nên phải tự vẽ lại.
 function go(hash) {
@@ -71,14 +72,14 @@ async function route() {
     else if (p === "thong-bao") await notificationsPage();
     else if (p === "ho-so" && staff) await (id ? casePage(id, tab || "du-lieu", params) : listPage());
     else if (p === "duyet" && u.can_review) await (id ? reviewPage(id) : queuePage());
-    else if (p === "trao-doi" && staff) await conversationsPage(id);
+    else if (p === "trao-doi" && staff) await (id ? staffChatPage(id) : staffInboxPage(params));
     else if (p === "du-lieu-gui" && u.role === "RM") await uploadsPage(id, params);
     else if (p === "sme" && u.role === "SME") {
       if (!id) await smeHome();
       else if (id === "ho-so") await smeProfilePage();
       else if (id === "du-lieu") await smeDataPage();
       else if (id === "tu-van") await smePage();
-      else if (id === "trao-doi") await smeMessagesPage(params);
+      else if (id === "trao-doi") await smeChatPage(params);
       else if (id === "chuyen-vien") await smeStaffPage();
       else notFound(HOME.SME);
     } else if (p === "tu-van-cua-toi" && u.role === "SME") go("#/sme/tu-van");

@@ -8,7 +8,7 @@ Chạy lại lần cuối ngày 23/12/2026 (bộ tính 1.2.0) trên Windows 10, 
 
 | Lệnh | Kết quả |
 |---|---|
-| `python scripts\run_tests.py` | 165 đạt: AI 17, API 58, tính toán 46, giao diện 36, khởi động 8 |
+| `python scripts\run_tests.py` | 186 đạt: AI 17, API 58, tính toán 46, giao diện 36, khởi động 8, tư vấn trực tuyến 21 |
 | `python -B scripts\check_practice.py` | Số dư khớp 50/50; đủ điều kiện khớp 684/684; lý do đầu tiên khớp 684/684 (từ 23/12/2026, trước đó 671/684) |
 | `python -B scripts\audit_dataset.py` | 1.350 hồ sơ: số dư thấp nhất, tuần đáy, mức an toàn, nhu cầu vốn, tuần âm đầu tiên đều khớp luật tham chiếu 1.350/1.350; 0 vi phạm bất biến |
 | `python -B scripts\profile_dataset.py` | 0 lỗi toàn vẹn (khóa trùng, khóa ngoại, số dư cộng trừ, doanh thu 12 tháng) |
@@ -75,3 +75,43 @@ Chưa thử tay ở bản 2: quên mật khẩu và đặt lại qua trình duy�
 ## Chưa kiểm thử
 
 Google OAuth và SMTP với khóa thật, mô hình AI thật, PostgreSQL, nhiều người dùng tải nặng, trình duyệt ngoài nhân Chromium.
+
+## Tư vấn trực tuyến AI–RM (23/12/2026)
+
+`backend/tests/test_support.py` kiểm:
+
+- nhận diện ý định không phụ thuộc dấu;
+- AI chỉ trả lời câu thường gặp và không báo RM;
+- AI chỉ giải thích bản tư vấn đã công bố;
+- chuyển chuyên viên kèm tóm tắt, và AI im lặng khi đang chờ hoặc RM đang tư vấn;
+- tiếp nhận, giải quyết, đánh giá một lần, mở lại, rồi AI tiếp nhận lại;
+- RM nhắn trước thì tiếp quản hội thoại;
+- ghi chú nội bộ và bàn giao không lộ sang doanh nghiệp (hội thoại, xem trước, số chưa đọc);
+- chuyển chỉ cho RM được phân công;
+- tìm kiếm, lọc;
+- trợ lý cho RM không gửi gì;
+- mô hình chỉ chọn nhãn, nhãn lạ hoặc lỗi thì chuyển chuyên viên;
+- bản nháp có số hoặc ngụ ý đã duyệt bị bỏ;
+- tệp đính kèm kiểm định dạng, phạm vi, chống dùng lại;
+- tài khoản trợ lý không đăng nhập được;
+- email không chứa nội dung tin.
+
+Thử trên trình duyệt (máy chủ thật, `var/e2e.db`), doanh nghiệp SME1091 và RM Lê Minh Anh:
+
+1. Doanh nghiệp chào, AI trả lời.
+2. Doanh nghiệp hỏi bản tư vấn, AI tóm tắt bản số 7 đã công bố kèm câu "không phải quyết định cấp tín dụng".
+3. Doanh nghiệp hỏi giảm lãi suất "gấp", AI chuyển với ưu tiên Khẩn và trạng thái đổi ngay.
+4. Doanh nghiệp gửi tệp PDF, AI không chen vào.
+5. RM thấy yêu cầu đứng đầu hộp thư với tóm tắt và bối cảnh, bấm trợ lý lấy bản nháp, tiếp nhận, đưa nháp vào khung, sửa, gửi.
+6. RM ghi chú nội bộ và tải được tệp.
+7. Tin doanh nghiệp gửi qua API hiện trên trang RM trong 5 giây, không tải lại.
+8. RM giải quyết. Doanh nghiệp không thấy ghi chú, thấy "Đã xem", đánh giá 4 sao.
+9. Quản trị viên thấy 3 câu, AI tự trả lời 66,7%, tiếp nhận sau 1,6 phút, phản hồi đầu sau 2,2 phút, hài lòng 4/5.
+
+Lỗi tìm thấy và đã sửa khi thử:
+
+- Thẻ yêu cầu in "[object HTMLHeadingElement]" vì `append` không trải mảng.
+- Bấm tiếp nhận làm mất bản nháp của trợ lý vì cả cột bên phải bị vẽ lại.
+
+Chưa kiểm: mô hình AI thật (chưa có khóa), nhiều tiến trình máy chủ, gửi email thật.
+

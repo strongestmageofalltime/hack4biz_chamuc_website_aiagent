@@ -63,7 +63,37 @@ Không sửa, cần người quyết:
 
 ## 4. Giai đoạn 3: hội đồng độc lập chấm lại
 
-(Điền sau khi agent kiểm định độc lập trả kết quả.)
+Agent độc lập (không tham gia sửa) đọc toàn bộ đề bài, repo, tài liệu ngoài repo trong thư mục tải về, và gọi API trên máy chủ chạy thật (chỉ GET). Chấm sau khi các sửa G1–G9 đã vào mã.
+
+| Mảng | Trọng số | Giai đoạn 1 (tự chấm, trước sửa) | Giai đoạn 3 (độc lập, sau sửa) | Ghi chú |
+|---|---|---|---|---|
+| Business Analysis | 30% | 7,0 | 6,5 | Số liệu BRD và slide lệch MVP; chưa phỏng vấn người dùng; đầu vào business case là ước tính |
+| Solution Design Quality | 25% | 7,5 | 6,0 | AI chưa chạy mô hình thật; khi chọn phương án vay, khách hàng không thấy biện pháp không vay rẻ hơn (SME1091) |
+| MVP / Feature Quality | 25% | 7,0 | 7,0 | Đủ 4 tình huống, chặn vay ở máy chủ, không lộ dữ liệu; trừ vì nguồn trả nợ chỉ trong dự báo, hộ kinh doanh vẫn bị yêu cầu báo cáo tài chính, hồ sơ demo đánh giá bằng hai phiên bản bộ tính |
+| Documentation & Presentation | 20% | 6,0 | 4,5 | Repo tốt; tài liệu ngoài repo mô tả bản khác (tên CapWise, TypeScript, SME1321, số cũ); còn chỗ trống "[điền hash]"; chưa thấy video |
+| **Tổng** | | **69/100** | **61/100** | |
+
+Điểm giảm không có nghĩa sản phẩm kém đi. Giai đoạn 1 chưa mở các tài liệu ngoài repo; giai đoạn 3 mở và thấy chúng lệch MVP. Theo nguyên tắc "không tự nâng điểm khi chưa chứng minh", bảng giữ điểm độc lập làm điểm chính thức.
+
+Không lộ dữ liệu giữa khách hàng: RM nhận 404 với hồ sơ không được phân công; doanh nghiệp nhận 403 với mọi API của RM; quản trị viên nhận 403 với nội dung hồ sơ. Không có chức năng giải ngân, ký hay chuyển tiền.
+
+Việc cần làm trước khi nộp (ngoài phần mềm, do nhóm làm):
+
+1. Sinh lại mọi con số trong BRD, slide và kịch bản video từ bộ tính hiện tại:
+   - SME0009: chi phí 287,8 triệu đồng, lãi hòa vốn 12,92%;
+   - SME1091: chi phí 112,1 triệu đồng, một hóa đơn, ngày 11/02/2027.
+2. Dùng một tên sản phẩm duy nhất, CapitalFlow AI.
+3. Thống nhất hồ sơ tự chọn: README dùng SME1332; tài liệu ngoài repo dùng SME1321.
+4. Sửa BRD mục 6.3 về gốc vay hiện hữu: dự báo chưa gồm trả gốc.
+5. Điền commit hash và link video vào slide 1 và README.
+6. Đánh giá lại 4 hồ sơ demo bằng bộ tính 1.2.0 trước khi quay video.
+
+Việc phần mềm, chờ quyết định của Product Owner:
+
+- Nguồn trả nợ chỉ có trong dự báo: chuyển thành "Cần xác minh nguồn trả nợ".
+- Cho khách hàng thấy biện pháp không vay rẻ hơn phương án vay đã chọn.
+- Bảng so sánh thêm cột tài sản bảo đảm, hồ sơ và số ngày giải ngân.
+- Mở rộng bộ chặn câu ngụ ý đã duyệt sang "chắc chắn vay được", "sẽ được giải ngân".
 
 ## 5. Câu hỏi giám khảo có thể đặt và cách trả lời bằng bằng chứng
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, UniqueConstraint, text
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, UniqueConstraint, false, text, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 ROLES = ("ADMIN", "RM", "REVIEWER", "SME")
@@ -272,6 +272,57 @@ class Message(Base):
     body: Mapped[str] = mapped_column(Text)
     topic: Mapped[str] = mapped_column(String(32), default="CHUNG")  # CHUNG | TU_VAN | DU_LIEU
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+    # USER: người viết; AI: trợ lý tự động trả lời doanh nghiệp; SYSTEM: thông báo trạng thái; NOTE: ghi chú nội bộ của chuyên viên
+    kind: Mapped[str] = mapped_column(String(16), default="USER", server_default="USER")
+    internal: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())  # True: doanh nghiệp không bao giờ thấy
+    needs_staff: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())  # False: AI đã xử lý, không tính chưa đọc cho RM
+    meta: Mapped[dict | None] = mapped_column(JSON)
+    attachment_id: Mapped[int | None] = mapped_column(Integer)
+
+
+class Conversation(Base):
+    """Trạng thái kênh tư vấn của mỗi hồ sơ: AI | WAITING_RM | RM | RESOLVED."""
+    __tablename__ = "conversations"
+    sme_id: Mapped[str] = mapped_column(ForeignKey("smes.id"), primary_key=True)
+    state: Mapped[str] = mapped_column(String(16), default="AI")
+    assignee_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    request_id: Mapped[int | None] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class SupportRequest(Base):
+    """Một lần chuyển chuyên viên: từ lúc AI (hoặc RM) mở tới khi giải quyết. Mở lại thì dùng tiếp yêu cầu cũ."""
+    __tablename__ = "support_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sme_id: Mapped[str] = mapped_column(ForeignKey("smes.id"), index=True)
+    reason: Mapped[str] = mapped_column(String(16))  # REQUESTED | COMPLAINT | EXPERT | NO_BASIS | RM_STARTED
+    category: Mapped[str] = mapped_column(String(16))
+    priority: Mapped[str] = mapped_column(String(8))  # NORMAL | HIGH | URGENT
+    status: Mapped[str] = mapped_column(String(16), index=True)  # WAITING | IN_PROGRESS | RESOLVED
+    summary: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+    accepted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    first_reply_at: Mapped[datetime | None] = mapped_column(DateTime)
+    resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime)
+    resolution: Mapped[str] = mapped_column(Text, default="", server_default="")
+    reopened: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    rating: Mapped[int | None] = mapped_column(Integer)
+    rating_note: Mapped[str] = mapped_column(Text, default="", server_default="")
+
+
+class MessageAttachment(Base):
+    __tablename__ = "message_attachments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sme_id: Mapped[str] = mapped_column(ForeignKey("smes.id"), index=True)
+    uploaded_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
 class MessageRead(Base):

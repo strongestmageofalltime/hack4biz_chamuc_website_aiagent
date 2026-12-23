@@ -42,3 +42,31 @@ Sao lưu, khôi phục, danh sách kiểm trước UAT và xử lý sự cố: `
 ## Trợ lý AI
 
 AI không tính số. Nó nhận kết quả đã che tên và trả lời bằng mã dẫn chứng như `{{E1}}`; máy chủ thay mã bằng số thật. Câu trả lời tự viết số, dùng mã không tồn tại hoặc sai định dạng bị trả lại một lần, sai tiếp thì không hiển thị. AI không duyệt, không công bố và không ghi dữ liệu nghiệp vụ.
+
+## Tư vấn trực tuyến AI–RM
+
+Mỗi hồ sơ có một hội thoại (`conversations`) với bốn trạng thái:
+
+- **AI**: trợ lý tự động trả lời doanh nghiệp.
+- **WAITING_RM**: đã chuyển chuyên viên, chờ tiếp nhận.
+- **RM**: chuyên viên đang tư vấn.
+- **RESOLVED**: đã giải quyết.
+
+Mỗi lần chuyển chuyên viên là một `support_requests`: lý do, phân loại, ưu tiên, tóm tắt, mốc tiếp nhận, phản hồi đầu, giải quyết, số lần mở lại, đánh giá. Tin nhắn có thêm:
+
+- `kind`: USER, AI, SYSTEM, NOTE;
+- `internal`: ghi chú nội bộ, không bao giờ tới doanh nghiệp;
+- `needs_staff`: tin AI đã xử lý thì không báo RM;
+- tệp đính kèm.
+
+Trợ lý tự động là một tài khoản `BOT` bị khóa, không đăng nhập được.
+
+Luồng:
+
+1. Doanh nghiệp hỏi. Trợ lý trả lời bằng mẫu cố định chỉ từ nội dung đã công bố, hoặc chuyển chuyên viên kèm tóm tắt.
+2. Khi đã chuyển, trợ lý im lặng. RM tiếp nhận (hoặc nhắn là tự tiếp nhận), có thể chuyển cho RM khác cùng được phân công, ghi chú nội bộ, đổi ưu tiên, giải quyết.
+3. Doanh nghiệp đánh giá, mở lại, hoặc hỏi tiếp thì trợ lý tiếp nhận lại.
+
+Lịch sử là một dòng liên tục nên không ai phải trình bày lại. Mọi thao tác ghi nhật ký (`HANDOFF_*`, `NOTE_ADDED`, `COPILOT_USED`, `ATTACHMENT_*`). Quyền kiểm ở máy chủ qua phân công hồ sơ (`sme_for`).
+
+Email báo tin không chứa nội dung trao đổi (`CHAT_MAIL`), vì tin có thể có số liệu tài chính. Tin mới đến bằng hỏi định kỳ 4 giây khi đang mở hội thoại. Cách này chạy được trên một tiến trình và SQLite, đủ cho thí điểm. Nhiều tiến trình hoặc nhiều người dùng thì chuyển sang SSE hoặc WebSocket qua message broker, không cần đổi API đọc.

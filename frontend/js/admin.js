@@ -1,4 +1,5 @@
 import { action, api, card, field, h, msg, num, page, regOf, session, table, tr, when, facts, control, invalid } from "./ui.js";
+import { supportStatsPage } from "./chat.js";
 
 // REVIEWER chỉ còn để hiển thị tài khoản cũ. Tài khoản mới: RM vừa soạn vừa duyệt.
 const ROLE = { ADMIN: "Quản trị", RM: "Chuyên viên khách hàng (RM)", REVIEWER: "Người duyệt (vai trò cũ)", SME: "Doanh nghiệp (SME)" };
@@ -12,6 +13,7 @@ export async function adminPage(section, params) {
   if (section === "phan-cong") return assignPage();
   if (section === "du-lieu") return datasetPage();
   if (section === "thu-di") return outboxPage();
+  if (section === "tu-van") return supportStatsPage(params);
   const [o, regs, box, users] = await Promise.all([api("GET", "/admin/overview"), api("GET", "/admin/registrations?status=PENDING"), api("GET", "/admin/outbox"), api("GET", "/admin/users")]);
   const failed = box.items.filter((m) => m.status === "FAILED").length, waiting = box.items.filter((m) => m.status === "NOT_CONFIGURED").length;
   // Việc cần làm gom mọi thứ đang chờ quản trị viên, không chỉ đăng ký

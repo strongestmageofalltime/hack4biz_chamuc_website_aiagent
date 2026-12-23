@@ -69,3 +69,11 @@
 | Độ nhạy báo cả mức cuối còn giữ (`held_pct`) và mức đã đổi, vì chỉ thử 7 mức nên điểm đổi nằm giữa hai mức | Kiểm định độc lập: 146/300 hồ sơ đổi kết luận ở một mức nằm giữa hai bước thử |
 | `MO_WEB.bat` nhận Python 3.12 trở lên (trước: chỉ 3.14) | Toàn bộ kiểm thử chạy trên 3.12; máy kiểm thử không có 3.14 nên lệnh cũ dừng ở "Máy chưa có Python 3.14" |
 | HSTS mặc định không áp cho tên miền con (`HSTS_SUBDOMAINS`); sao lưu ghi file tạm rồi mới đổi tên; khôi phục dùng API backup trong khóa ghi | Kiểm định độc lập 23/12/2026 |
+| Tư vấn trực tuyến: trợ lý tự động trả lời doanh nghiệp chỉ bằng mẫu cố định từ nội dung đã công bố, trạng thái dữ liệu và hướng dẫn; mọi câu về vay, lãi suất, chính sách, khiếu nại hay không nhận ra đều chuyển RM | VietHung chọn 23/12/2026 ("Chỉ nội dung đã duyệt"); giữ quy tắc người duyệt của đề bài mục 2.3 |
+| Không có khóa AI thì nhận diện ý định bằng luật; có khóa thì mô hình chỉ phân loại câu luật không nhận ra vào nhãn cố định, không viết câu trả lời cho doanh nghiệp | VietHung chọn 23/12/2026 ("Luật cố định, có mô hình thì dùng") |
+| Tin mới bằng hỏi định kỳ 4 giây, không dùng WebSocket | VietHung chọn 23/12/2026; chạy trên một tiến trình SQLite hiện có |
+| Chuyển yêu cầu chỉ cho RM khác đã được phân công hồ sơ; RM không tự cấp quyền hồ sơ cho người khác | Phân công là việc của quản trị viên; tránh mở rộng quyền truy cập qua kênh chat |
+| Có chữ "gấp" hoặc "khẩn" thì ưu tiên Khẩn; khiếu nại ưu tiên Cao; RM đổi được | Quy tắc đơn giản, dễ giải thích; ngưỡng SLA thật chờ đơn vị vận hành (OPEN_QUESTIONS) |
+| Email báo tin nhắn không chứa nội dung tin | Yêu cầu không đưa thông tin tài chính nhạy cảm vào email |
+| Tỷ lệ AI tự trả lời = câu trợ lý trả lời ÷ câu trợ lý tiếp nhận; thời gian phản hồi không tính yêu cầu RM chủ động mở | Định nghĩa ghi trên trang thống kê để không bị hiểu nhầm |
+

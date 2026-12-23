@@ -119,4 +119,7 @@ def test_prompt_document_matches_code():
     assert len(re.findall(r"^\| `[a-z_]+` \|", tools_section, re.M)) == len(ai.TOOLS)
     d = Settings(_env_file=None)
     assert f"`{d.ai_model}`" in doc and f"| `max_tokens` | {d.ai_max_tokens} |" in doc and "| `temperature` | 0 " in doc
+    from app.services import support
+    for tag, text in (("CLASSIFY", support.CLASSIFY_PROMPT), ("DRAFT", support.DRAFT_PROMPT)):
+        assert re.search(rf"<!-- {tag}:BEGIN -->\n```text\n(.*?)\n```\n<!-- {tag}:END -->", doc, re.S).group(1) == text
     assert f"| Số lần gọi công cụ tối đa | {d.ai_max_tool_calls} " in doc and f"| Thời gian chờ tổng | {int(d.ai_timeout_seconds)} giây" in doc

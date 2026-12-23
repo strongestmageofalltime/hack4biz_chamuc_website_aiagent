@@ -299,7 +299,10 @@ def test_two_way_messages_and_notifications(world):
     for who in ("duyet1", "duyet2"):  # Người duyệt cũ được phân công cũng được báo
         assert ok(world(who).get(f"{API}/me/counts"))["messages"] == 1
     thread = ok(rm.get(f"{API}/smes/SME1091/messages"))
-    assert [m["body"] for m in thread["items"]] == ["Vì sao tuần 5 thiếu tiền?"]
+    # Trợ lý tự động không có căn cứ trả lời câu này nên chuyển chuyên viên, kèm tóm tắt
+    assert [m["sender"] for m in thread["items"]] == ["SME", "AI"] and thread["items"][0]["body"] == "Vì sao tuần 5 thiếu tiền?"
+    assert thread["conversation"]["state"] == "WAITING_RM" and thread["conversation"]["request"]["reason"] == "NO_BASIS"
+    assert thread["conversation"]["request"]["summary"]["questions"] == ["Vì sao tuần 5 thiếu tiền?"]
     assert ok(rm.get(f"{API}/conversations"))[0]["unread"] == 0
     ok(rm.post(f"{API}/smes/SME1091/messages", json={"body": "Do khoản chi nguyên liệu 900 triệu đến trước khoản thu."}), 201)
     assert ok(sme.get(f"{API}/me/counts")) == {"notifications": 1, "messages": 1}
@@ -307,7 +310,8 @@ def test_two_way_messages_and_notifications(world):
     assert n["unread"] == 1 and n["items"][0]["kind"] == "MESSAGE"
     assert sme.post(f"{API}/notifications/read", json={}).status_code == 204
     assert ok(sme.get(f"{API}/notifications"))["unread"] == 0
-    assert len(rows(f, OutboxEmail, OutboxEmail.to_addr == "chu@example.com", OutboxEmail.kind == "MESSAGE")) == 1
+    mails = rows(f, OutboxEmail, OutboxEmail.to_addr == "chu@example.com", OutboxEmail.kind == "MESSAGE")
+    assert len(mails) == 1 and "900 triệu" not in mails[0].body  # email không chứa nội dung trao đổi
     # Ngoài phạm vi phân công
     assert world("rm2").get(f"{API}/smes/SME1091/messages").status_code == 404
     assert world("rm2").post(f"{API}/smes/SME1091/messages", json={"body": "chen ngang"}).status_code == 404
@@ -317,7 +321,7 @@ def test_two_way_messages_and_notifications(world):
 
 def test_notifications_are_private(world):
     sme = world("sme1")
-    world("sme1").post(f"{API}/smes/SME1091/messages", json={"body": "Xin chào chuyên viên"})
+    world("sme1").post(f"{API}/smes/SME1091/messages", json={"body": "Tôi muốn gặp chuyên viên"})
     rm = world("rm1")
     ids = [n["id"] for n in ok(rm.get(f"{API}/notifications"))["items"]]
     assert ids

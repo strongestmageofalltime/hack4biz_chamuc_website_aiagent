@@ -8,10 +8,10 @@ export const HOME = { ADMIN: "#/quan-tri", RM: "#/ho-so", REVIEWER: "#/duyet", S
 // Nhóm chức năng theo quyền. Máy chủ vẫn kiểm quyền từng API; menu chỉ để dẫn đường.
 // [địa chỉ, tên, khóa số chưa đọc]
 const MENU = {
-  ADMIN: [["Tổng quan", [["#/quan-tri", "Bảng điều khiển"]]],
+  ADMIN: [["Tổng quan", [["#/quan-tri", "Bảng điều khiển"], ["#/quan-tri/tu-van", "Tư vấn trực tuyến"]]],
     ["Người dùng", [["#/quan-tri/dang-ky", "Đăng ký doanh nghiệp", "registrations"], ["#/quan-tri/tai-khoan", "Tài khoản"], ["#/quan-tri/phan-cong", "Phân công hồ sơ"]]],
     ["Hệ thống", [["#/quan-tri/du-lieu", "Dữ liệu ban tổ chức"], ["#/quan-tri/thu-di", "Hộp thư đi"], ["#/nhat-ky", "Nhật ký thao tác"]]]],
-  RM: [["Công việc", [["#/ho-so", "Hồ sơ khách hàng"], ["#/duyet", "Chờ duyệt", "pending"], ["#/du-lieu-gui", "Dữ liệu doanh nghiệp gửi", "uploads"], ["#/trao-doi", "Trao đổi với khách hàng", "messages"]]]],
+  RM: [["Công việc", [["#/ho-so", "Hồ sơ khách hàng"], ["#/duyet", "Chờ duyệt", "pending"], ["#/du-lieu-gui", "Dữ liệu doanh nghiệp gửi", "uploads"], ["#/trao-doi", "Hộp thư tư vấn", "messages"]]]],
   REVIEWER: [["Công việc", [["#/duyet", "Chờ duyệt", "pending"], ["#/ho-so", "Hồ sơ khách hàng"], ["#/trao-doi", "Trao đổi với khách hàng", "messages"]]]],
   SME: [["Doanh nghiệp", [["#/sme", "Tổng quan"], ["#/sme/ho-so", "Hồ sơ doanh nghiệp"], ["#/sme/du-lieu", "Dữ liệu và xử lý"], ["#/sme/tu-van", "Kết quả tư vấn"], ["#/sme/trao-doi", "Trao đổi với ngân hàng", "messages"], ["#/sme/chuyen-vien", "Chuyên viên phụ trách"]]]],
 };

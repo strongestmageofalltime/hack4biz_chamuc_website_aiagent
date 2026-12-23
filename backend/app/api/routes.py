@@ -7,8 +7,9 @@ import secrets
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
+from urllib.parse import quote
 
-from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, File, Form, Header, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, File, Form, Header, Query, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, or_, select
@@ -20,7 +21,7 @@ from ..domain import recommend
 from ..models import (POLICY_VERSION, PURPOSE, Advice, AiExchange, Assessment, Assignment, AuditLog, Consent, ImportRun, LoginSession, OutboxEmail, Product,
                       Review, Sme, User, now)
 from ..services import advice as adv
-from ..services import accounts, ai, cases, core, excel_import, inbox, mailer, policy, uploads
+from ..services import accounts, ai, cases, core, excel_import, inbox, mailer, policy, support, uploads
 from ..services.core import AppError, audit, idempotent, sme_for
 
 router = APIRouter(prefix="/api/v1")
@@ -814,8 +815,9 @@ MsgUser = Annotated[User, role("RM", "REVIEWER", "SME")]
 
 
 class MessageIn(Body):
-    body: str = Field(min_length=1, max_length=4000)
+    body: str = Field(default="", max_length=4000)
     topic: Literal["CHUNG", "TU_VAN", "DU_LIEU"] = "CHUNG"
+    attachment_id: int | None = None
 
 
 @router.get("/conversations")
@@ -824,17 +826,144 @@ def list_conversations(user: MsgUser, db: Db) -> list[dict]:
 
 
 @router.get("/smes/{sme_id}/messages")
-def get_messages(sme_id: str, user: MsgUser, db: Db) -> dict:
-    out = inbox.thread(db, user, sme_id)
+def get_messages(sme_id: str, user: MsgUser, db: Db, after: int = 0) -> dict:
+    """after: chỉ lấy tin có mã lớn hơn, dùng cho trình duyệt hỏi tin mới định kỳ."""
+    out = support.thread(db, user, sme_id, after)
     db.commit()
     return out
 
 
 @router.post("/smes/{sme_id}/messages", status_code=201)
 def post_message(sme_id: str, body: MessageIn, user: MsgUser, db: Db, tasks: BackgroundTasks) -> dict:
-    out, mails = inbox.post(db, get_settings(), user, sme_id, body.body, body.topic)
+    out, mails = support.post(db, get_settings(), user, sme_id, body.body, body.topic, body.attachment_id)
     db.commit()
     tasks.add_task(send_mail, mails)
+    return out
+
+
+@router.post("/smes/{sme_id}/attachments", status_code=201)
+def post_attachment(sme_id: str, user: MsgUser, db: Db, file: Annotated[UploadFile, File()]) -> dict:
+    out = support.attach(db, user, sme_id, file.file.read(support.ATTACH_MAX + 1), file.filename or "")
+    db.commit()
+    return out
+
+
+@router.get("/attachments/{attachment_id}")
+def get_attachment(attachment_id: int, user: MsgUser, db: Db) -> Response:
+    a = support.attachment(db, user, attachment_id)
+    audit(db, user.id, "ATTACHMENT_DOWNLOADED", "sme", a.sme_id, {"attachment": a.id})
+    db.commit()
+    return Response(a.content, media_type=a.content_type, headers={
+        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(a.filename)}", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+class HandoffIn(Body):
+    note: str = Field(default="", max_length=4000)
+
+
+@router.post("/smes/{sme_id}/handoff")
+def post_handoff(sme_id: str, body: HandoffIn, user: SmeUser, db: Db, tasks: BackgroundTasks) -> dict:
+    out, mails = support.request_handoff(db, get_settings(), user, sme_id, body.note)
+    db.commit()
+    tasks.add_task(send_mail, mails)
+    return out
+
+
+class NoteIn(Body):
+    body: str = Field(min_length=1, max_length=4000)
+
+
+@router.post("/smes/{sme_id}/notes", status_code=201)
+def post_note(sme_id: str, body: NoteIn, user: Rm, db: Db) -> dict:
+    out = support.add_note(db, user, sme_id, body.body)
+    db.commit()
+    return out
+
+
+@router.post("/smes/{sme_id}/copilot")
+def post_copilot(sme_id: str, user: Rm, db: Db) -> dict:
+    """Tóm tắt và gợi ý trả lời cho chuyên viên. Không gửi gì cho doanh nghiệp."""
+    out = support.copilot(db, get_settings(), user, sme_id)
+    db.commit()
+    return out
+
+
+@router.get("/support/inbox")
+def support_inbox(user: Rm, db: Db, state: Literal["AI", "WAITING_RM", "RM", "RESOLVED"] | None = None,
+                  priority: Literal["NORMAL", "HIGH", "URGENT"] | None = None, q: str | None = Query(default=None, max_length=100)) -> list[dict]:
+    out = support.staff_inbox(db, user, state, priority, q)
+    db.commit()
+    return out
+
+
+@router.post("/support/{request_id}/accept")
+def support_accept(request_id: int, user: Rm, db: Db) -> dict:
+    out = support.accept(db, user, request_id)
+    db.commit()
+    return out
+
+
+class TransferIn(Body):
+    to_user_id: int
+    note: str = Field(default="", max_length=2000)
+
+
+@router.post("/support/{request_id}/transfer")
+def support_transfer(request_id: int, body: TransferIn, user: Rm, db: Db, tasks: BackgroundTasks) -> dict:
+    out, mails = support.transfer(db, get_settings(), user, request_id, body.to_user_id, body.note)
+    db.commit()
+    tasks.add_task(send_mail, mails)
+    return out
+
+
+class RequestPatch(Body):
+    priority: Literal["NORMAL", "HIGH", "URGENT"] | None = None
+    category: Literal["TIN_DUNG", "KHIEU_NAI", "TU_VAN", "DU_LIEU", "KHAC"] | None = None
+
+
+@router.patch("/support/{request_id}")
+def support_update(request_id: int, body: RequestPatch, user: Rm, db: Db) -> dict:
+    out = support.update_request(db, user, request_id, body.priority, body.category)
+    db.commit()
+    return out
+
+
+class ResolveIn(Body):
+    note: str = Field(default="", max_length=2000)
+
+
+@router.post("/support/{request_id}/resolve")
+def support_resolve(request_id: int, body: ResolveIn, user: Rm, db: Db, tasks: BackgroundTasks) -> dict:
+    out, mails = support.resolve(db, get_settings(), user, request_id, body.note)
+    db.commit()
+    tasks.add_task(send_mail, mails)
+    return out
+
+
+@router.post("/support/{request_id}/reopen")
+def support_reopen(request_id: int, user: RmOrSme, db: Db, tasks: BackgroundTasks) -> dict:
+    out, mails = support.reopen(db, get_settings(), user, request_id)
+    db.commit()
+    tasks.add_task(send_mail, mails)
+    return out
+
+
+class RateIn(Body):
+    rating: int = Field(ge=1, le=5)
+    note: str = Field(default="", max_length=1000)
+
+
+@router.post("/support/{request_id}/rate")
+def support_rate(request_id: int, body: RateIn, user: SmeUser, db: Db) -> dict:
+    out = support.rate(db, user, request_id, body.rating, body.note)
+    db.commit()
+    return out
+
+
+@router.get("/admin/support/stats")
+def support_stats(_: Admin, db: Db, days: int = Query(default=30, ge=1, le=365)) -> dict:
+    out = support.stats(db, days)
+    db.commit()
     return out
 
 

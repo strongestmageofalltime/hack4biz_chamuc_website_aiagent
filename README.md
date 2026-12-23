@@ -55,7 +55,11 @@ Doanh nghiệp tự phục vụ:
 2. Quản trị viên (Đăng ký doanh nghiệp): tạo hồ sơ mới hoặc gắn hồ sơ cũ cùng mã số thuế, chọn RM phụ trách, duyệt hoặc từ chối kèm lý do. Doanh nghiệp nhận thông báo và email.
 3. Doanh nghiệp (Dữ liệu và xử lý): tải file mẫu, tick đồng ý, gửi file. Sai mẫu thì thấy ngay lỗi theo ô.
 4. RM (Dữ liệu doanh nghiệp gửi): xem file, chấp nhận (cần văn bản đồng ý còn hiệu lực) hoặc từ chối kèm lý do.
-5. Hai bên hỏi đáp ở mục Trao đổi; mỗi tin mới có thông báo trong hệ thống và email.
+5. Doanh nghiệp hỏi ở mục Trao đổi. Trợ lý AI trả lời ngay câu thường gặp, nhưng chỉ dựa trên bản tư vấn đã công bố, trạng thái dữ liệu và hướng dẫn. Câu về vay, lãi suất, chính sách, khiếu nại hoặc câu không có căn cứ được chuyển cho RM kèm tóm tắt.
+6. RM làm việc ở Hộp thư tư vấn: tiếp nhận, trả lời, ghi chú nội bộ, chuyển cho RM khác, đánh dấu đã giải quyết. Nút "Tóm tắt và gợi ý trả lời" cho bản nháp; RM sửa rồi tự gửi.
+7. Doanh nghiệp đánh giá hoặc mở lại yêu cầu. Quản trị viên xem số liệu vận hành ở Tư vấn trực tuyến.
+
+Thông báo trong hệ thống và email (email không chứa nội dung tin) báo cho bên kia mỗi khi có tin hoặc yêu cầu mới.
 
 ## Bật đăng nhập Google và gửi email
 
