@@ -94,9 +94,33 @@ Máy cài bằng `MO_WEB.bat` cần thêm thư viện kiểm thử: `.venv\Scrip
 
 Lần lượt là: toàn bộ kiểm thử, đối chiếu bộ luyện tập của ban tổ chức, so mã băm để chắc dataset không bị đổi, và kiểm chất lượng dữ liệu (khóa trùng, khóa ngoại, số dư cộng trừ khớp). Sao lưu cơ sở dữ liệu: `.venv\Scripts\python manage.py backup`. Kết quả mới nhất ở [docs/06-testing/BAO_CAO_KIEM_THU.md](docs/06-testing/BAO_CAO_KIEM_THU.md) (báo cáo kiểm thử chính thức, kèm bằng chứng ở `docs/06-testing/evidence/`).
 
+Bốn tình huống dưới đây là kết quả thật của bộ tính, dùng lãi suất trần trong danh mục khi chưa có báo giá.
 
+### SME1091: vay được, phụ thuộc một hóa đơn
 
+- **Đầu vào:** chỉ tư vấn sản phẩm VPBank; số liệu chốt 03/12/2026.
+- **Đầu ra:** nên vay, kèm điều kiện. Số dư âm từ tuần 3, thiếu 3.157.704.000 đồng, cần 4.035.000.000 đồng gồm tiền dự phòng. Đứng đầu là bao thanh toán P-VPB-FACT, nhận 17/12/2026, trả 11/02/2027, lãi và phí 112.095.616 đồng. Nếu RM nhập báo giá 13,7%/năm và phí 0,4% thì còn 100.952.384 đồng.
+- **Tiền về trễ:** trễ 7 ngày thì tuần 11 âm 2.134.728.384 đồng; trễ 30 ngày thì âm sâu nhất 2.232.245.384 đồng ở tuần 13.
+- **Vì sao:** hóa đơn AR-SME1091-0061 (5.519.000.000 đồng) đủ trả nợ, hai phương án VPBank xếp sau chỉ được tối đa 500 triệu đồng. Hệ thống cũng nhắc hỏi khách mua trả sớm trước khi vay vì cách này rẻ hơn so với mức lãi trần.
 
+### SME0009: so sánh toàn thị trường
+
+- **Đầu vào:** tư vấn toàn thị trường; số liệu chốt 03/12/2026.
+- **Đầu ra:** nên vay, kèm điều kiện. Chạm đáy tuần 4, thiếu 4.959.512.000 đồng, cần 5.306.000.000 đồng. Đứng đầu là P-MB-WC của MB, chi phí 287.759.644 đồng. Phương án VPBank gần nhất là P-VPB-REV, đắt hơn 37.868.849 đồng; bằng giá nếu lãi còn 12,92%/năm.
+- **Vì sao:** cả hai đều đủ tiền và kịp ngày nên chi phí quyết định thứ tự. Khoản thu để trả nợ ở tuần 21 chỉ thấy trong dự báo, chưa có hóa đơn, nên thành điều kiện RM phải xác minh.
+
+### SME0007: không nên vay
+
+- **Đầu vào:** tư vấn toàn thị trường; EBITDA 12 tháng âm 2.772.152.000 đồng.
+- **Đầu ra:** không nên vay. Số dư âm từ tuần 4 và không phục hồi; tới tuần 26 thiếu 3.076.525.000 đồng.
+- **Việc nên làm thay:** bổ sung vốn chủ hoặc nguồn không phải nợ vay đủ bù 3.076.525.000 đồng thiếu thật trước tuần 4; đưa hoạt động về hòa vốn, tức cải thiện EBITDA khoảng 231.012.667 đồng mỗi tháng (EBITDA 12 tháng −2.772.152.000 đồng); thu hồi 192.864.000 đồng phải thu đã quá hạn; đàm phán điều khoản thanh toán với đối tác.
+- **Vì sao:** doanh nghiệp lỗ kéo dài và không có khoản thu nào đủ trả nợ. Vay thêm chỉ tài trợ cho khoản lỗ và làm tăng nợ. Hệ thống chặn đề xuất vay, kể cả khi RM gọi thẳng API.
+
+### SME1332: hộ kinh doanh, hỏi nhà cung cấp trước
+
+- **Đầu vào:** hộ kinh doanh, chỉ tư vấn sản phẩm VPBank.
+- **Đầu ra:** thiếu 403.672.000 đồng ở tuần 2, cần 434.000.000 đồng. Thấu chi P-VPB-OD-HDDT tốn 6.064.110 đồng, kèm điều kiện hỏi nhà cung cấp cho lùi hóa đơn AP-SME1332-0035. Khi RM ghi nhận họ đã đồng ý, kết luận đổi thành xử lý không cần vay.
+- **Vì sao:** lùi hóa đơn 438.871.000 đồng đủ giữ số dư trên mức an toàn mà không tốn chi phí. Khoản vay còn sát ngày phải chi nên cần xác nhận giờ tiền về.
 
 ## Tài liệu
 
